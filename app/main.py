@@ -163,8 +163,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "short_name": "Zeus",
                 "display": "standalone",
                 "start_url": "/",
-                "background_color": "#f5f5f8",
-                "theme_color": "#f5f5f8",
+                "background_color": "#eef1f6",
+                "theme_color": "#eef1f6",
                 "icons": [
                     {"src": "/static/icon-180.png", "sizes": "180x180", "type": "image/png"}
                 ],

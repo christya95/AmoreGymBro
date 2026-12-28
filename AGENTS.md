@@ -46,6 +46,9 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
 - Zeus portraits use the supplied `app/static/zeus-avatar.png` through `zeus_avatar.html` in the header and chat; the barbell is the app brand.
 - Shared `theme.js`/`theme.css` provide the top-right light/dark toggle, including login. Default to device appearance until a saved browser
   choice overrides it. Preserve readable dark cards/forms/charts, accessible toggle state, native control colors and Safari theme-color.
+- Glass comes from shared tokens (`--card`, `--card-line`, `--glass-blur`, `--shadow`, `--tile*`, `--field*`, `--tint-*`, `--ambient`) defined for light in
+  `style.css` and dark in `theme.css`. Only top-level surfaces (cards, nav, top-bar buttons) use `backdrop-filter`; nested tiles are tinted fills.
+  New surfaces use the tokens, not fixed colours, so both themes and the reduced-transparency fallback keep working. Keep small text at 4.5:1.
 - Explain purpose/next action; distinguish saved profile, edit form, estimated daily macros and completed history.
   Show provenance, saved/sync timestamps and usable empty/error states; operational failures remain discoverable when disclosures collapse.
 - Bottom menu owns global navigation. Use native collapsible Zeus/plan cards, short copy and disclosures for longer guidance.

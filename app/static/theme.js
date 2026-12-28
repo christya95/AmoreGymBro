@@ -20,7 +20,7 @@
     const theme = preference || (system.matches ? "dark" : "light");
     root.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').content =
-      theme === "dark" ? "#111722" : "#f5f5f8";
+      theme === "dark" ? "#0c121d" : "#eef1f6";
     if (button) {
       button.setAttribute("aria-pressed", String(theme === "dark"));
       button.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
