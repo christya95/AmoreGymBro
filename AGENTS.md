@@ -2,7 +2,8 @@
 
 Visible brand: **AMORE’S HERO ACADEMY** (two lines on sign-in: AMORE’S / HERO ACADEMY), slogan “Plus Ultra. A little stronger, every day.”
 The sign-in roles are **Hero** (owner) and **Trainer**. The old name AMORE GYM BRO stays wherever it is an identifier: the Hevy folder and
-routine notes, the repository, Compose project, containers, volumes and database. Never rename those for branding. Coach: **Professor Zeus**, spelled exactly that way.
+routine notes, the 1Password vault, the NAS folder, Compose project, containers, volumes and database. Never rename those for branding.
+The GitHub repository is `christya95/AmoresHeroAcademy` (renamed from `AmoreGymBro`; the old address redirects). Coach: **Professor Zeus**, spelled exactly that way.
 Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.md) for app work; this file owns project invariants.
 
 ## Repo map and references

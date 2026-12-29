@@ -36,7 +36,7 @@ changes), rebuilds `amoregymbro-coach:local`, keeps the previous image as `amore
 
 ```bash
 # On the Mac (BRANCH is the branch to deploy):
-T=$(mktemp -d) && curl -fsSL https://github.com/christya95/AmoreGymBro/archive/refs/heads/BRANCH.tar.gz | tar -xz -C "$T" --strip-components=1 && COPYFILE_DISABLE=1 tar --format ustar -C "$T" -cf - app Dockerfile requirements.txt entrypoint.sh .dockerignore deploy/update-nas-coach.sh | ssh Joss@192.168.2.49 'cat > /home/Joss/coach-bundle.tar && tar -xOf /home/Joss/coach-bundle.tar deploy/update-nas-coach.sh > /home/Joss/update-nas-coach.sh && echo UPLOADED'
+T=$(mktemp -d) && curl -fsSL https://github.com/christya95/AmoresHeroAcademy/archive/refs/heads/BRANCH.tar.gz | tar -xz -C "$T" --strip-components=1 && COPYFILE_DISABLE=1 tar --format ustar -C "$T" -cf - app Dockerfile requirements.txt entrypoint.sh .dockerignore deploy/update-nas-coach.sh | ssh Joss@192.168.2.49 'cat > /home/Joss/coach-bundle.tar && tar -xOf /home/Joss/coach-bundle.tar deploy/update-nas-coach.sh > /home/Joss/update-nas-coach.sh && echo UPLOADED'
 ssh -t Joss@192.168.2.49 'sudo sh /home/Joss/update-nas-coach.sh /home/Joss/coach-bundle.tar'
 ```
 
