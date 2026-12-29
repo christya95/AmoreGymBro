@@ -42,6 +42,7 @@ html[data-theme="dark"] :is(.home-page .brief-date, .home-page .today-focus, .ho
 html[data-theme="dark"] :is(.zeus-exchange-note, .zeus-bubble-heading h3, .zeus-welcome > p:not([class]), .zeus-empty-note, .zeus-reply-list, .zeus-uncertainty, .zeus-input-note, .zeus-cost-note, .zeus-disclosure, .zeus-details small, .zeus-submit-status) { color: var(--muted); }
 html[data-theme="dark"] :is(.disclosure > summary, .profile-details > summary, .zeus-details > summary, .zeus-disclosure summary, .profile-edit-link, .chart-data a, .chart-data strong, .text-link, .home-page .sync-summary-title, .zeus-speaker) { color: var(--secondary-ink); }
 html[data-theme="dark"] :is(.brand-mark, .login-symbol) { border-color: var(--secondary-line); }
+html[data-theme="dark"] .brand-logo { filter: invert(1); }
 html[data-theme="dark"] :is(.mint, .pill, .profile-saved-at, .home-page .today-pill, .home-page .today-card .stat-symbol) { background: var(--mint-bg); color: var(--mint-ink); border-color: var(--line); }
 html[data-theme="dark"] :is(.lavender, .report-pill, .macro-waiting) { background: var(--lavender-bg); color: var(--lavender-ink); border-color: var(--line); }
 html[data-theme="dark"] .peach { background: var(--peach-bg); color: var(--peach-ink); }

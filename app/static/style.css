@@ -38,7 +38,9 @@ header { margin-bottom: 18px; }
 .brand { margin: 0; font-size: .68rem; letter-spacing: .12em; font-weight: 750; color: #545c6c; text-transform: uppercase; }
 .brand-mark, .login-symbol { display: grid; place-items: center; flex-shrink: 0; border: 1px solid #aebccc; background: #e8edf3; color: #5f748b; }
 .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
-.brand-mark .brand-logo { width: 28px; height: 28px; }
+.brand-logo { display: block; width: auto; height: auto; object-fit: contain; }
+.brand-mark .brand-logo { height: 28px; max-width: 28px; }
+.login-symbol .brand-logo { height: 58px; max-width: 58px; }
 .eyebrow { font-size: .7rem; font-weight: 650; letter-spacing: .075em; color: #85848e; text-transform: uppercase; margin: 0 0 6px; }
 .lead { color: var(--muted); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -190,7 +192,6 @@ button.signout { white-space: nowrap; }
   margin: 0 auto 22px;
   border-radius: 23px;
 }
-.login-symbol svg { width: 58px; height: 58px; }
 .login-header .login-wordmark {
   margin: 0 0 14px;
   color: #293140;

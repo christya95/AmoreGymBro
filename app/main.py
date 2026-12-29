@@ -166,7 +166,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "background_color": "#f5f5f8",
                 "theme_color": "#f5f5f8",
                 "icons": [
-                    {"src": "/static/icon-180.png", "sizes": "180x180", "type": "image/png"}
+                    {"src": "/static/icon-180.png?v=2", "sizes": "180x180", "type": "image/png"}
                 ],
             },
             media_type="application/manifest+json",

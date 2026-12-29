@@ -41,9 +41,9 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
 
 ## UI and Zeus
 
-- Keep the shared barbell logo, Bevel-inspired light glass/pastel style, dark slate navigation/period slider and white selection.
+- Keep the shared brand logo (`app/static/brand-logo.png` via `brand_logo.html`), Bevel-inspired light glass/pastel style, dark slate navigation/period slider and white selection. Invert the black line-art logo in dark mode so it stays readable.
   Verify iPhone Safari readability. Center login branding, not all page content; scope Home styling to Home.
-- Zeus portraits use the supplied `app/static/zeus-avatar.png` through `zeus_avatar.html` in the header and chat; the barbell is the app brand.
+- Zeus portraits use the supplied `app/static/zeus-avatar.png` through `zeus_avatar.html` in the header and chat; `brand-logo.png` is the app brand. The Home Screen icon is `app/static/icon-180.png`.
 - Shared `theme.js`/`theme.css` provide the top-right light/dark toggle, including login. Default to device appearance until a saved browser
   choice overrides it. Preserve readable dark cards/forms/charts, accessible toggle state, native control colors and Safari theme-color.
 - Explain purpose/next action; distinguish saved profile, edit form, estimated daily macros and completed history.
