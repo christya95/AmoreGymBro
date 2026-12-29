@@ -30,6 +30,11 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
 - Optimize measured or evident repeated work without widening retrieval, changing null semantics, weakening gates or hiding errors.
 - Document changed behavior concisely; link operational references instead of duplicating runbooks here.
 
+## Commits
+
+- Commit as the repository owner (author and committer): `Joss Christyanton <josua95.c@gmail.com>`. Check `git config user.name` and `user.email`
+  before the first commit of a session. No AI co-author, "Generated with" or session-link lines in commits or pull requests.
+
 ## Architecture and data boundaries
 
 - One FastAPI Python app, MongoDB primary, LangChain for on-demand coaching. SQLite is only migration/explicit rollback.
