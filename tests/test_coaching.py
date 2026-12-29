@@ -196,7 +196,7 @@ def test_coach_page_names_proffessor_zeus(tmp_path):
     page = client.get("/coach")
     assert "Professor Zeus" in page.text
     assert "Ask Professor Zeus" in page.text
-    assert "Amore Gym Bro" in page.text
+    assert "Amore’s Hero Academy" in page.text
 
 
 def test_history_packet_keeps_only_recent_sessions():

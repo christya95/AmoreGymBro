@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
-{% block title %}Your daily brief · AMORE GYM BRO{% endblock %}
+{% block title %}Your daily brief · AMORE’S HERO ACADEMY{% endblock %}
 {% block body_class %}home-page{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/home.css?v=1">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/home.css?v=3">{% endblock %}
 {% block body %}
   {% set brief = home_brief|default({}) %}
   <header class="top dashboard-header">
@@ -13,6 +13,21 @@
     <form method="post" action="/logout"><button class="quiet signout" type="submit">Sign out</button></form>
   </header>
   {% if flash %}<p class="banner" role="status">{{ flash }}</p>{% endif %}
+
+  {% if getting_started and not getting_started.complete %}
+  <section class="card start-card" aria-labelledby="start-title">
+    <div class="section-head"><div><h2 id="start-title">Getting set up</h2><p class="meta">{{ getting_started.done_count }} of {{ getting_started.total }} done. This card goes away when all four are finished.</p></div></div>
+    <ol class="start-steps">
+      {% for step in getting_started.steps %}
+      <li class="{{ 'is-done' if step.done else '' }}">
+        <span class="start-mark" aria-hidden="true">{% if step.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+        <div><p class="start-title">{{ step.title }}{% if step.done %}<span class="zeus-readable"> (done)</span>{% endif %}</p>
+        {% if not step.done %}<p class="meta">{{ step.detail }}</p><p class="start-where">Where: {{ step.where }}</p>{% endif %}</div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
 
   <section class="card today-card" aria-labelledby="today-title">
     <div class="section-head">
@@ -87,6 +102,12 @@
       <details class="chart-data"><summary>View session volumes</summary><ul>{% for session in dashboard.sessions %}<li><a href="/workouts/{{ session.id }}">{{ session.label }} · {{ session.title }}</a><strong>{{ session.volume_line }}</strong></li>{% endfor %}</ul></details>
     {% else %}<p class="meta training-empty">Your first saved session starts the chart.</p>{% endif %}
   </section>
+
+  <a class="card link home-link-card" href="/trainer">
+    <span class="stat-symbol lavender" aria-hidden="true">{{ icon('person') }}</span>
+    <span class="workout-copy"><span class="title">Trainer view</span><span class="meta">{% if trainer_enabled %}What your trainer sees when they sign in, plus your health note.{% else %}A read-only summary to show your trainer, plus your health note.{% endif %}</span></span>
+    {{ icon('arrow') }}
+  </a>
 
   <details class="card home-sync" id="sync-details" {% if offset or not hevy_configured or state.last_error or state.last_warning or webhook_failed %}open{% endif %}>
     <summary>

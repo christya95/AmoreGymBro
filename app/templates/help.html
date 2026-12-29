@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}How this app works · AMORE’S HERO ACADEMY{% endblock %}
+{% block body_class %}help-page{% endblock %}
+{% block body %}
+  <a class="back" href="{{ '/trainer' if viewer_role == 'trainer' else '/' }}">Back</a>
+  <header>
+    <h1>How this app works</h1>
+    <p class="lead">{% if viewer_role == 'trainer' %}A read-only window into your client’s training.{% else %}Your training in one place: what you did, how you feel, and what to do next.{% endif %}</p>
+  </header>
+
+  <section class="card" aria-labelledby="tabs-title">
+    <h2 id="tabs-title">Where things are</h2>
+    <dl class="guide-list">
+      {% if viewer_role == 'trainer' %}
+      <div><dt>Client</dt><dd>Health note, goal, weight, completed workouts, proposed plan, check-ins, and Zeus.</dd></div>
+      <div><dt>History</dt><dd>Records and volume for each exercise. Tap one to see every saved set.</dd></div>
+      {% else %}
+      <div><dt>Home</dt><dd>Today’s planned session, your weight, your watch summary and recent training.</dd></div>
+      <div><dt>History</dt><dd>Records and volume for each exercise. Tap one to see every saved set.</dd></div>
+      <div><dt>Goals</dt><dd>Your goal, body details and estimated daily calories and macros.</dd></div>
+      <div><dt>Check-ins</dt><dd>A quick note on how you feel. Zeus reads these when you ask a question.</dd></div>
+      <div><dt>Zeus</dt><dd>Ask your coach a question, or have it draft a weekly plan.</dd></div>
+      {% endif %}
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="labels-title">
+    <h2 id="labels-title">What the labels mean</h2>
+    <p class="meta">Every number says where it came from, so a plan is never mistaken for a finished workout.</p>
+    <dl class="guide-list">
+      <div><dt><span class="pill">Confirmed in Hevy</span></dt><dd>Workouts and body weight saved in the Hevy app. This app copies them and never edits them.</dd></div>
+      <div><dt><span class="pill report-pill">Your report</span></dt><dd>Things typed here: goals, body details, check-ins and the health note.</dd></div>
+      <div><dt><span class="pill report-pill">Watch estimates</span></dt><dd>Steps, sleep and resting heart rate from Garmin. Estimates, not medical readings.</dd></div>
+      <div><dt><span class="pill report-pill">Proposed</span></dt><dd>Plan targets. They are suggestions until the workout is logged in Hevy.</dd></div>
+      <div><dt><span class="pill estimate-pill">Estimated</span></dt><dd>Calories and macros the app calculates from saved weight and details.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="zeus-title">
+    <h2 id="zeus-title">What Zeus can and can’t do</h2>
+    <ul class="runs">
+      <li>Answers from the saved records, and says when something is missing.</li>
+      <li>Cannot see exercise form and cannot diagnose pain, dizziness or injuries.</li>
+      {% if viewer_role == 'trainer' %}<li>Cannot change the plan from the trainer view.</li>
+      {% else %}<li>Can propose plan changes. Nothing changes until you tap Update my plan, and Hevy changes need a second review.</li>{% endif %}
+      <li>Each question uses paid AI credit, so there is no automatic chatter.</li>
+    </ul>
+  </section>
+
+  {% if viewer_role != 'trainer' %}
+  <section class="card" aria-labelledby="trainer-title">
+    <h2 id="trainer-title">Sharing with a trainer</h2>
+    <p>The <a href="/trainer">Trainer view</a> is a read-only summary with a health note you write. {% if trainer_enabled %}Your trainer has their own sign-in.{% else %}Show it on your phone, or add a trainer password on the server to give them their own sign-in.{% endif %}</p>
+  </section>
+  <section class="card" aria-labelledby="away-title">
+    <h2 id="away-title">Using it away from home</h2>
+    <p>The app is private. At home it opens on your Wi-Fi. Anywhere else, turn on Tailscale first and use your private address.</p>
+  </section>
+  {% endif %}
+{% endblock %}

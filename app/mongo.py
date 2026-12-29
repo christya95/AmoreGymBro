@@ -366,6 +366,12 @@ class MongoDatabase:
     def save_garmin_state(self, state):
         self.db.garmin_state.replace_one({'_id': 1}, {'_id': 1, **state}, upsert=True)
 
+    def get_trainer_desk(self):
+        return public(self.db.trainer_desk.find_one({'_id': 1})) or {}
+
+    def save_trainer_desk(self, desk):
+        self.db.trainer_desk.replace_one({'_id': 1}, {'_id': 1, **desk}, upsert=True)
+
     def upsert_garmin_days(self, rows, synced_at):
         for row in rows:
             self.db.garmin_daily.replace_one({'_id': row['date']}, {'_id': row['date'], **row, 'synced_at': synced_at}, upsert=True)

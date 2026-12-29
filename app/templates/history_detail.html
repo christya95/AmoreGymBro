@@ -14,7 +14,7 @@
         <dd>{{ exercise.record_line }}</dd>
       </div>
       <div>
-        <dt>Volume</dt>
+        <dt>Total volume, all sessions below</dt>
         <dd>{{ exercise.volume_line }}</dd>
       </div>
       <div>
@@ -32,7 +32,7 @@
       <h2>{{ session.workout_title or "Workout" }}</h2>
       <p class="meta">
         {% if session.start_time %}<time datetime="{{ session.start_time }}">{{ session.start_time }}</time>{% else %}No start time{% endif %}
-        · volume {{ session.volume_line }}
+        · volume this session {{ session.volume_line }}
       </p>
       {% if session.untrusted_note %}
         <p class="meta">{{ session.untrusted_note }}</p>

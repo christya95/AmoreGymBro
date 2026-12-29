@@ -1,6 +1,9 @@
-# AMORE GYM BRO — developer guide
+# AMORE’S HERO ACADEMY — developer guide
 
-Visible brand: **AMORE GYM BRO**. Coach: **Professor Zeus**, spelled exactly that way.
+Visible brand: **AMORE’S HERO ACADEMY** (two lines on sign-in: AMORE’S / HERO ACADEMY), slogan “Plus Ultra. A little stronger, every day.”
+The sign-in roles are **Hero** (owner) and **Trainer**. The old name AMORE GYM BRO stays wherever it is an identifier: the Hevy folder and
+routine notes, the 1Password vault, the NAS folder, Compose project, containers, volumes and database. Never rename those for branding.
+The GitHub repository is `christya95/AmoresHeroAcademy` (renamed from `AmoreGymBro`; the old address redirects). Coach: **Professor Zeus**, spelled exactly that way.
 Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.md) for app work; this file owns project invariants.
 
 ## Repo map and references
@@ -9,6 +12,7 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
 - `app/mongo.py`: primary persistence; `app/db.py`: SQLite fallback; `app/migrate_mongo.py`: explicit migration/verification.
 - `app/hevy/client.py`, `sync.py`, `library.py`: read-only Hevy access; `routine_publish.py`, `routine_update.py`: approved writes.
 - `app/coach.py`, `persona.py`, `model_errors.py`: bounded coaching, shared voice and safe provider failures.
+- `app/trainer.py`: read-only trainer overview, owner health note and bounded trainer questions.
 - `app/routine.py`, `research.py`: outline/evidence gate; `training_plan.py`, `plan_suggestions.py`: versioned plans and local decisions.
 - `app/garmin/client.py`, `app/garmin_data.py`: Personal API adapter, typed summaries, sync and presentation.
 - `app/metrics.py`, `macros.py`, `dashboard.py`, `present.py`, `periods.py`, `timeutil.py`: calculations, display and local date boundaries.
@@ -41,12 +45,16 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
 
 ## UI and Zeus
 
-- Keep the shared barbell logo, Bevel-inspired light glass/pastel style, dark slate navigation/period slider and white selection.
+- Keep the shared brand logo (`app/static/brand-logo.png` via `brand_logo.html`), Bevel-inspired light glass/pastel style, dark slate navigation/period slider and white selection. Invert the black line-art logo in dark mode so it stays readable.
   Verify iPhone Safari readability. Center login branding, not all page content; scope Home styling to Home.
-- Zeus portraits use the supplied `app/static/zeus-avatar.png` through `zeus_avatar.html` in the header and chat; the barbell is the app brand.
+- Zeus portraits use the supplied `app/static/zeus-avatar.png` through `zeus_avatar.html` in the header and chat; `brand-logo.png` is the app brand. The Home Screen icon is `app/static/icon-180.png`.
 - Shared `theme.js`/`theme.css` provide the top-right light/dark toggle, including login. Default to device appearance until a saved browser
   choice overrides it. Preserve readable dark cards/forms/charts, accessible toggle state, native control colors and Safari theme-color.
+- Glass comes from shared tokens (`--card`, `--card-line`, `--glass-blur`, `--shadow`, `--tile*`, `--field*`, `--tint-*`, `--ambient`) defined for light in
+  `style.css` and dark in `theme.css`. Only top-level surfaces (cards, nav, top-bar buttons) use `backdrop-filter`; nested tiles are tinted fills.
+  New surfaces use the tokens, not fixed colours, so both themes and the reduced-transparency fallback keep working. Keep small text at 4.5:1.
 - Explain purpose/next action; distinguish saved profile, edit form, estimated daily macros and completed history.
+- History (`app/history_view.py`) answers three questions in order: when training happened, what was done, how the last session compares. Comparisons need two sessions and a trend line needs three weighed ones; flags state logged facts (a rep drop, the user’s own note) without rating effort or form. Period totals stay under “More numbers”.
   Show provenance, saved/sync timestamps and usable empty/error states; operational failures remain discoverable when disclosures collapse.
 - Bottom menu owns global navigation. Use native collapsible Zeus/plan cards, short copy and disclosures for longer guidance.
   Preserve day links, swaps and plan access; avoid duplicate navigation cards or a global tab per detail page.
@@ -61,6 +69,20 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
   calls or automatic POST retries. Keep duplicate-send locking, draft preservation on failure and expired-session guidance. Import only escaped
   server-rendered reply markup; use durable reply IDs, not timestamps, to distinguish results. Never hide caveats or approval controls while
   animating, replay saved replies on reload or announce every typed character. Respect reduced motion and preserve native form fallback.
+
+## Trainer role
+
+- Two roles share one session cookie: owner (`APP_PASSWORD`) and optional read-only trainer (`TRAINER_PASSWORD`, off when empty,
+  never equal to the owner password). `_require_user` is owner-only and stays the default guard; a trainer-readable page must opt in
+  with `_require_viewer` and change nothing. `tests/test_trainer.py` walks every route as the trainer: extend its allowlist deliberately.
+- Trainer sessions carry a key derived from the current trainer password, so rotating or clearing it signs the trainer out.
+- `app/trainer.py` owns the Trainer page data, the owner-written health note and trainer Zeus replies in a separate `trainer_desk`
+  singleton (not `coach_replies`, not part of the SQLite→MongoDB migration). The note is the owner's wording, never a diagnosis; it is
+  shown to the trainer and included in `training_profile` for both coach audiences as untrusted text.
+- Trainer Zeus is `ask(..., audience="trainer")`: `TRAINER_VOICE`, the same read-only tools and guards, plan changes dropped in code,
+  a per-local-day question cap, and replies kept apart from the owner's chat. Setup/secret details are never shown to the trainer.
+- The first-run checklist (`getting_started`) names tabs instead of linking them; the bottom menu still owns navigation. `/help` explains
+  tabs and provenance labels for both roles.
 
 ## Model retrieval, evidence and cost
 
@@ -134,6 +156,8 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
   No secret values in prompts, argv, chat, screenshots, logs or Git; never expose resolved Compose/full container inspection.
 - Production app/database run on NAS: LAN `http://192.168.2.49:8787`, internal `mongodb://mongodb:27017` on `amoregymbro-nas_default`.
   Normal app/phone use needs neither Mac, SSH nor vault unlock. Preserve NAS-local named volumes/network and existing architecture.
+- Deploy with `deploy/deploy-from-mac.sh [ref]` (Claude Code: the `deploy-nas` skill) once the owner has done the one-time setup in
+  `docs/nas-mongodb.md`. Agents never type the NAS or sudo password and never run Docker or the launcher on the NAS by hand.
 - `./start-local.sh` is development only and disables background sync; NAS remains sync owner. Stop NAS coach before intentionally enabling
   a development sync owner. Mac development still reaches production data: isolate experiments/write tests from the NAS dataset.
 - Optional Mac loopback 27019 → SSH → NAS loopback 27018 is development/Compass access. Never silently enable SSH, widen its narrow per-user

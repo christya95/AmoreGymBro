@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import difflib
 import secrets
@@ -21,7 +23,9 @@ from app.coach import CONTEXT_SENT, MISSING_KEY_MESSAGE, ask, page_facts
 from app.config import Settings
 from app.garmin_data import sync_garmin, garmin_page
 from app.db import Database, open_database
-from app.dashboard import dashboard_data, home_brief
+from app.dashboard import dashboard_data, getting_started, home_brief
+from app import trainer
+from app.history_view import consistency, exercise_cards, workout_cards
 from app.hevy.client import HevyClient, HevyError
 from app.hevy.library import routine_library
 from app.hevy.sync import run_sync
@@ -106,7 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if close:
             close()
 
-    app = FastAPI(title="AmoreGymBro", lifespan=lifespan)
+    app = FastAPI(title="Amore’s Hero Academy", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = database
     app.state.sync_lock = threading.Lock()
@@ -116,6 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.garmin_client_factory = None
     app.state.garmin_client = None
     app.state.plan_lock = threading.Lock()
+    app.state.trainer_lock = threading.Lock()
     app.state.routine_api_factory = None
     app.state.hevy_reviews = {}
 
@@ -159,14 +164,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def manifest():
         return JSONResponse(
             {
-                "name": "AMORE GYM BRO",
+                "name": "AMORE’S HERO ACADEMY",
                 "short_name": "Zeus",
                 "display": "standalone",
                 "start_url": "/",
-                "background_color": "#f5f5f8",
-                "theme_color": "#f5f5f8",
+                "background_color": "#eef1f6",
+                "theme_color": "#eef1f6",
                 "icons": [
-                    {"src": "/static/icon-180.png", "sizes": "180x180", "type": "image/png"}
+                    {"src": "/static/icon-180.png?v=2", "sizes": "180x180", "type": "image/png"}
                 ],
             },
             media_type="application/manifest+json",
@@ -182,21 +187,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def login_form(request: Request):
         if not settings.auth_configured:
             return RedirectResponse("/setup", status_code=303)
-        if request.session.get("signed_in") is True:
-            return RedirectResponse("/", status_code=303)
-        return _render(request, "login.html", {"error": None})
+        role = _role(request)
+        if role:
+            return RedirectResponse("/trainer" if role == "trainer" else "/", status_code=303)
+        request.session.clear()  # Drop a stale or revoked trainer session before showing the form.
+        return _render(request, "login.html", {"error": None, "chosen_role": "owner"})
 
     @app.post("/login", response_class=HTMLResponse)
-    def login(request: Request, password: str = Form("")):
+    def login(request: Request, password: str = Form(""), role: str = Form("owner")):
         if not settings.auth_configured:
             return RedirectResponse("/setup", status_code=303)
-        if _passwords_match(password, settings.app_password):
+        as_trainer = role == "trainer"
+        # Each password opens only its own role; the trainer password never grants owner access.
+        if as_trainer and settings.trainer_configured and _passwords_match(password, settings.trainer_password):
+            request.session.clear()
+            request.session.update(signed_in=True, role="trainer", trainer_key=_trainer_key(settings))
+            return RedirectResponse("/trainer", status_code=303)
+        if not as_trainer and _passwords_match(password, settings.app_password):
+            request.session.clear()
             request.session["signed_in"] = True
             return RedirectResponse("/", status_code=303)
         return _render(
             request,
             "login.html",
-            {"error": "That password did not match."},
+            {"error": "That password did not match.", "chosen_role": "trainer" if as_trainer else "owner"},
             status_code=401,
         )
 
@@ -227,6 +241,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "profile": profile,
                 "dashboard": dashboard,
                 "home_brief": home_brief(database, settings.app_timezone),
+                "getting_started": getting_started(
+                    database, hevy_configured=settings.hevy_configured, plan_gaps=routine_gaps(database)),
                 "runs": database.recent_runs(),
                 "hevy_configured": settings.hevy_configured,
                 "garmin_configured": settings.garmin_configured,
@@ -267,7 +283,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/workouts/{workout_id}", response_class=HTMLResponse)
     def workout_detail(request: Request, workout_id: str):
-        blocked = _require_user(request)
+        blocked = _require_viewer(request)
         if blocked:
             return blocked
         workout = database.get_workout(workout_id)
@@ -438,15 +454,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/history", response_class=HTMLResponse)
     def history(request: Request, period: str = "all"):
-        blocked = _require_user(request)
+        blocked = _require_viewer(request)
         if blocked:
             return blocked
         selected = history_period(period, timezone_name=settings.app_timezone)
-        exercises, totals, unit = _history_bundle(database, selected["start"], selected["end"])
+        rows = database.confirmed_exercise_rows(selected["start"], selected["end"])
+        exercises, totals, unit = _history_bundle(database, selected["start"], selected["end"], rows=rows)
+        distance_unit = (database.get_profile() or {}).get("distance_unit")
+        # The week strip always covers recent weeks, whatever period the lists below are filtered to.
+        saved = database.list_workouts(200, 0)
         return _render(
             request,
             "history.html",
             {
+                "consistency": consistency(saved, settings.app_timezone),
+                "workout_cards": workout_cards(
+                    rows, {str(item["id"]): item.get("end_time") for item in saved}, unit, distance_unit),
+                "exercise_cards": exercise_cards(exercises, unit, distance_unit),
                 "notice": HISTORY_NOTICE,
                 "confirmed": CONFIRMED_LABEL,
                 "volume_note": VOLUME_NOTE,
@@ -462,7 +486,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/history/exercise", response_class=HTMLResponse)
     def history_detail(request: Request, key: str = "", period: str = "all"):
-        blocked = _require_user(request)
+        blocked = _require_viewer(request)
         if blocked:
             return blocked
         selected = history_period(period, timezone_name=settings.app_timezone)
@@ -721,6 +745,75 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         request.session["flash"] = message
         return RedirectResponse("/", status_code=303)
 
+    @app.get("/trainer", response_class=HTMLResponse)
+    def trainer_view(request: Request):
+        blocked = _require_viewer(request)
+        if blocked:
+            return blocked
+        today = trainer.local_day(settings.app_timezone)
+        return _render(request, "trainer.html", {
+            **trainer.overview(database),
+            "is_owner": _role(request) == "owner",
+            "csrf_token": _csrf_token(request),
+            "flash": request.session.pop("flash", None),
+            "note_max": trainer.NOTE_MAX,
+            "question_max": trainer.QUESTION_MAX,
+            "reply": trainer.latest_reply(database),
+            "questions_left": trainer.questions_left(database, settings.trainer_daily_questions, today),
+            "model_configured": settings.model_configured,
+        })
+
+    @app.post("/trainer/note")
+    def save_trainer_note(request: Request, note: str = Form(""), csrf_token: str = Form("")):
+        blocked = _require_user(request)  # Only the owner writes the note the trainer reads.
+        if blocked:
+            return blocked
+        if not _csrf_valid(request, csrf_token):
+            return HTMLResponse("Refresh the page and try again.", status_code=403)
+        if len(note.strip()) > trainer.NOTE_MAX:
+            request.session["flash"] = f"Keep the note under {trainer.NOTE_MAX} characters."
+        else:
+            with app.state.trainer_lock:
+                trainer.save_health_note(database, note, _now())
+            request.session["flash"] = "Health note saved." if note.strip() else "Health note removed."
+        return RedirectResponse("/trainer#health-note", status_code=303)
+
+    @app.post("/trainer/ask")
+    def ask_trainer_zeus(request: Request, question: str = Form(""), csrf_token: str = Form("")):
+        blocked = _require_viewer(request)
+        if blocked:
+            return blocked
+        if not _csrf_valid(request, csrf_token):
+            return HTMLResponse("Refresh the page and try again.", status_code=403)
+        text = question.strip()
+        today = trainer.local_day(settings.app_timezone)
+        if not text:
+            request.session["flash"] = "Write a question first."
+        elif len(text) > trainer.QUESTION_MAX:
+            request.session["flash"] = f"Keep the question under {trainer.QUESTION_MAX} characters."
+        elif not settings.model_configured:
+            # Setup details stay with the owner; the trainer only learns it is unavailable.
+            request.session["flash"] = "Zeus is not set up on this app yet."
+        else:
+            with app.state.trainer_lock:
+                allowed = trainer.questions_left(database, settings.trainer_daily_questions, today) > 0
+                if allowed:
+                    trainer.count_question(database, today)
+            if not allowed:
+                request.session["flash"] = "Today’s trainer questions are used up. They reset tomorrow."
+            else:
+                outcome = ask(database, settings, text, model_factory=app.state.model_factory, audience="trainer")
+                with app.state.trainer_lock:
+                    trainer.save_reply(database, text, outcome, _now())
+        return RedirectResponse("/trainer#ask-zeus", status_code=303)
+
+    @app.get("/help", response_class=HTMLResponse)
+    def help_page(request: Request):
+        blocked = _require_viewer(request)
+        if blocked:
+            return blocked
+        return _render(request, "help.html", {})
+
     @app.post("/webhooks/hevy")
     async def hevy_webhook(request: Request):
         """Acknowledge a saved-workout notice before any Hevy or model call."""
@@ -751,17 +844,50 @@ async def _read_bounded(request: Request, limit: int) -> bytes:
     return b"".join(chunks)
 
 
+def _trainer_key(settings: Settings) -> str:
+    """Ties a trainer session to the current trainer password, so changing it signs the trainer out."""
+    return hmac.new(settings.app_secret.encode(), b"trainer:" + settings.trainer_password.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _role(request: Request) -> str | None:
+    """"owner", "trainer" or None. A trainer session is valid only while its password is still configured."""
+    settings = request.app.state.settings
+    if not settings.auth_configured or request.session.get("signed_in") is not True:
+        return None
+    if request.session.get("role") != "trainer":
+        return "owner"
+    current = settings.trainer_configured and secrets.compare_digest(
+        str(request.session.get("trainer_key", "")), _trainer_key(settings))
+    return "trainer" if current else None
+
+
 def _require_user(request: Request):
+    """Owner only. This is the default guard, so a new route is closed to the trainer unless it opts in."""
     settings = request.app.state.settings
     if not settings.auth_configured:
         return RedirectResponse("/setup", status_code=303)
-    if request.session.get("signed_in") is not True:
+    role = _role(request)
+    if role is None:
+        return RedirectResponse("/login", status_code=303)
+    if role == "trainer":
+        return RedirectResponse("/trainer", status_code=303)
+    return None
+
+
+def _require_viewer(request: Request):
+    """Owner or read-only trainer. Use only on pages that change nothing."""
+    settings = request.app.state.settings
+    if not settings.auth_configured:
+        return RedirectResponse("/setup", status_code=303)
+    if _role(request) is None:
         return RedirectResponse("/login", status_code=303)
     return None
 
 
 def _render(request: Request, name: str, context: dict, status_code: int = 200):
-    payload = {"request": request, **context}
+    settings = request.app.state.settings
+    payload = {"request": request, "viewer_role": _role(request),
+               "trainer_enabled": settings.trainer_configured, **context}
     return templates.TemplateResponse(request, name, payload, status_code=status_code)
 
 
@@ -843,9 +969,11 @@ def _measurement_lines(measurement: dict | None, weight_unit: str | None) -> lis
     return lines
 
 
-def _history_bundle(database: Database, start: str | None = None, end: str | None = None):
+def _history_bundle(database: Database, start: str | None = None, end: str | None = None, rows: list[dict] | None = None):
     profile = database.get_profile() or {}
-    summary = summarize(database.confirmed_exercise_rows(start, end), database.count_active(start, end))
+    if rows is None:
+        rows = database.confirmed_exercise_rows(start, end)
+    summary = summarize(rows, database.count_active(start, end))
     exercises = prepare_exercises(
         summary["exercises"],
         profile.get("weight_unit"),

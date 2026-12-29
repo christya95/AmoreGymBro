@@ -3,17 +3,17 @@
 .home-page .app-brand { margin-bottom: 24px; }
 .home-page .dashboard-header { align-items: flex-start; margin-bottom: 24px; }
 .home-page .dashboard-header h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); letter-spacing: -.05em; }
-.home-page .brief-date { color: #5d6e83; font-size: .73rem; letter-spacing: .025em; text-transform: none; margin-bottom: 8px; }
-.home-page .signout { background: #ffffff80; border-color: #dfe5ec; box-shadow: none; }
-.home-page .card { padding: 24px; border-radius: 26px; background: #ffffffc9; border-color: #fff; box-shadow: 0 8px 30px #25385108, inset 0 1px 0 #fff; }
+.home-page .brief-date { color: #516075; font-size: .73rem; letter-spacing: .025em; text-transform: none; margin-bottom: 8px; }
+.home-page .signout { background: var(--card); border-color: var(--card-line); box-shadow: var(--shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.home-page .card { padding: 24px; border-radius: 26px; }
 .home-page .card .eyebrow { color: #5f7086; font-size: .66rem; }
 .home-page .card h2 { color: #2e3c50; }
 .home-page .section-head > div { min-width: 0; }
-.home-page .today-card { position: relative; padding: 26px; background: radial-gradient(ellipse at 100% 0, #dfebefb3, transparent 70%), linear-gradient(115deg, #ffffffed, #f1f5f7e6); }
+.home-page .today-card { position: relative; padding: 26px; background: radial-gradient(ellipse at 100% 0, var(--tint-mint), transparent 70%), var(--card); }
 .home-page .today-card .section-head { margin-bottom: 8px; }
 .home-page .today-card .section-head .eyebrow { margin: 0; }
-.home-page .today-card .stat-symbol { background: #ffffffa6; color: #64877b; border: 1px solid #ffffffd9; }
-.home-page .today-pill { margin: 0 0 10px; background: #e6f0eb; color: #426d5e; font-size: .68rem; }
+.home-page .today-card .stat-symbol { background: var(--tile-strong); color: var(--mint-ink); border: 1px solid var(--tile-line); box-shadow: var(--tile-shadow); }
+.home-page .today-pill { margin: 0 0 10px; font-size: .68rem; }
 .home-page .today-card h2 { max-width: 34rem; font-size: clamp(1.3rem, 4.6vw, 1.8rem); letter-spacing: -.035em; line-height: 1.25; margin-bottom: 8px; }
 .home-page .today-focus { color: #5e6e81; max-width: 38rem; font-size: .88rem; line-height: 1.6; margin-bottom: 14px; overflow-wrap: anywhere; }
 .home-page .today-prescription { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 16px 0 20px; padding: 0; color: #5b6d7b; font-size: .8rem; }
@@ -26,7 +26,7 @@
 .home-page .brief-report span { font-weight: 650; }
 .home-page .home-health-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
 .home-page .home-health-grid > .card { margin: 0; min-width: 0; }
-.home-page .weight-card { background: radial-gradient(ellipse at 100% 0, #e9e8f66b, transparent 70%), #ffffffcf; }
+.home-page .weight-card { background: radial-gradient(ellipse at 100% 0, var(--tint-lavender), transparent 70%), var(--card); }
 .home-page .weight-card .section-head { margin-bottom: 12px; }
 .home-page .metric-head { flex-wrap: wrap; gap: 6px 16px; align-items: flex-start; }
 .home-page .metric-number { display: block; color: #354b66; font-size: clamp(2rem, 5.2vw, 2.6rem); line-height: 1.25; }
@@ -43,10 +43,10 @@
 .home-page .chart-data strong { font-variant-numeric: tabular-nums; }
 .home-page .empty-chart { padding: 24px 0; color: #687b91; }
 .home-page .empty-chart p { max-width: 230px; margin-bottom: 0; }
-.home-page .weight-goal { margin-top: 16px; padding: 14px 16px; border: 1px solid #e5e1ef; border-radius: 16px; background: #f1eef780; }
-.home-page .weight-goal .eyebrow { display: block; color: #716387; font-size: .63rem; margin-bottom: 5px; }
+.home-page .weight-goal { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--tile-line); border-radius: 16px; background: var(--lavender-bg); }
+.home-page .weight-goal .eyebrow { display: block; color: var(--lavender-ink); font-size: .63rem; margin-bottom: 5px; }
 .home-page .weight-goal p { margin: 0; color: #5a536c; font-size: .8rem; line-height: 1.55; overflow-wrap: anywhere; }
-.home-page #garmin { background: radial-gradient(ellipse at 100% 0, #e2efe966, transparent 75%), #ffffffcf; }
+.home-page #garmin { background: radial-gradient(ellipse at 100% 0, var(--tint-mint), transparent 75%), var(--card); }
 .home-page #garmin .section-head { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
 .home-page #garmin .report-pill { margin: 0; font-size: .62rem; }
 .home-page #garmin .garmin-metrics { gap: 8px; margin: 22px 0; }
@@ -55,12 +55,12 @@
 .home-page #garmin .garmin-actions { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .home-page #garmin .garmin-actions .button,
 .home-page #garmin .garmin-actions button { font-size: .8rem; min-height: 48px; padding: 11px 14px; }
-.home-page .training-card { background: radial-gradient(ellipse at 100% 0, #eeebf44d, transparent 70%), #ffffffcf; }
+.home-page .training-card { background: radial-gradient(ellipse at 100% 0, var(--tint-sky), transparent 70%), var(--card); }
 .home-page .training-scope { color: #627087; font-size: .72rem; margin: 0 0 12px; }
 .home-page .training-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; padding-bottom: 20px; border-bottom: 1px solid #e2e7ef; }
 .home-page .training-totals > div { display: flex; flex-direction: column; min-width: 0; padding-right: 12px; border-right: 1px solid #e2e7ef; }
 .home-page .training-totals > div:last-child { padding-right: 0; border: 0; }
-.home-page .training-totals dt { order: 1; color: #68758a; font-size: .72rem; margin-top: 4px; }
+.home-page .training-totals dt { order: 1; color: var(--muted); font-size: .72rem; margin-top: 4px; }
 .home-page .training-totals dd { margin: 0; font-size: clamp(1.5rem, 5vw, 1.9rem); font-weight: 650; line-height: 1.2; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: #364a63; overflow-wrap: anywhere; }
 .home-page .training-chart-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .home-page .training-chart-heading h3 { margin: 0; font-size: .85rem; color: #4b5c74; }
@@ -72,9 +72,10 @@
 .home-page .volume-column:last-child .volume-bar { background: linear-gradient(#88a4bc, #bdd2df); }
 .home-page .volume-column:focus-visible { outline-offset: -3px; border-radius: 9px; }
 .home-page .bar-label { font-size: .66rem; }
-.home-page .chart-note { font-size: .72rem; line-height: 1.6; color: #65748a; }
+.home-page .chart-note { font-size: .72rem; line-height: 1.6; color: var(--muted); }
 .home-page .training-empty { padding: 22px 0 6px; }
-.home-page .home-sync { scroll-margin-top: 18px; padding: 18px 24px; background: #f8fafbbf; }
+.home-page .home-link-card { padding: 18px 24px; }
+.home-page .home-sync { scroll-margin-top: 18px; padding: 18px 24px; }
 .home-page .home-sync > summary { gap: 12px; padding: 4px 0; min-height: 48px; }
 .home-page .sync-summary-copy { flex: 1; min-width: 0; }
 .home-page .sync-summary-title { display: block; font-size: .88rem; font-weight: 650; color: #41536b; }
@@ -90,7 +91,7 @@
 .home-page .home-workouts .subtle-label { font-size: .68rem; }
 .home-page .home-workouts-empty { padding: 10px 0; }
 .home-page .workout-list { margin-bottom: 14px; }
-.home-page .list .workout-tile { padding: 14px; border-radius: 18px; box-shadow: none; background: #ffffffb3; }
+.home-page .list .workout-tile { padding: 14px; border-radius: 18px; }
 .home-page .workout-tile .workout-icon { width: 36px; height: 36px; border-radius: 12px; }
 .home-page .workout-tile .title { font-size: .84rem; }
 .home-page .record-notice { padding: 0; margin-bottom: 14px; }
@@ -121,9 +122,4 @@
   .home-page .home-sync > summary { gap: 9px; }
   .home-page .sync-summary-note { font-size: .68rem; }
   .home-page .workout-tile > svg { display: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .home-page .card { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .home-page .today-card { background: #f0f5f6; }
-  .home-page .weight-goal { background: #f1eef7; }
 }

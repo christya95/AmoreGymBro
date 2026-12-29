@@ -179,7 +179,7 @@ def test_login_and_setup_keep_brand_and_never_request_secret_entry(tmp_path):
     page = Page(login.text)
     assert page.by_id("password")["autocomplete"] == "current-password"
     assert 'class="brand-logo"' in login.text
-    assert '<span>AMORE</span><span>GYM BRO</span>' in login.text
+    assert '<span>AMORE’S</span><span>HERO ACADEMY</span>' in login.text
     assert 'aria-label="Sections"' not in login.text
     setup_client = TestClient(create_app(settings(tmp_path, app_password="", app_secret="")))
     setup = setup_client.get("/setup")
