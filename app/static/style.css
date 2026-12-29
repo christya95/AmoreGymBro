@@ -365,6 +365,8 @@ summary:active::before { background: var(--secondary-pressed); }
 .details-body { padding-top: 18px; }
 .exercise-tile { min-height: 82px; border-radius: 20px; }
 .exercise-tile .title { color: #35455e; }
+.exercise-tile .meta { display: block; }
+.exercise-tile .exercise-dates { color: var(--secondary-ink); font-weight: 600; margin-bottom: 4px; }
 .exercise-card h2 { margin-bottom: 12px; }
 .sets li::marker { color: #8192a9; font-size: .8em; }
 .times dd { max-width: 63%; font-variant-numeric: tabular-nums; }

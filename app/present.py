@@ -19,6 +19,7 @@ HISTORY_NOTICE = (
 )
 VOLUME_NOTE = (
     "Volume is weight times reps on sets that are not warm-ups and that have both a weight and a rep count. "
+    "An exercise's total adds every session in the selected period; open the exercise for each session's own volume. "
     "Warm-ups are left out. A set missing weight or reps is not counted as zero."
 )
 RECORD_NOTE = "The personal record is the heaviest working-set weight, with the reps logged on that set."
