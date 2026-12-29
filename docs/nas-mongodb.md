@@ -30,6 +30,16 @@ sudo /home/Joss/AmoreGymBro/start-coach.sh
 
 Both use the protected project service-account token and official CLI to resolve only required 1Password references. `start-coach.sh` loads the coach and Tailscale overlay with `.env.coach`, recreating both containers together; it joins the existing external database network and does not recreate MongoDB. Its source template is `deploy/start-nas-coach.sh`. Source lives in `source/`; image `amoregymbro-coach:local` was built on the NAS. Repository templates are `deploy/nas-coach.compose.yml`, `deploy/nas-tailscale.compose.yml` and `deploy/nas-mongodb.compose.yml`. Keep their shared network and explicit volume names stable.
 
+To update the coach from a GitHub branch, upload a bundle from the Mac and run `deploy/update-nas-coach.sh` on the NAS. It backs up
+the source and settings, optionally wires the `TRAINER_PASSWORD` reference (`--with-trainer`, checked privately before any container
+changes), rebuilds `amoregymbro-coach:local`, keeps the previous image as `amoregymbro-coach:before-<time>` and then runs the launcher:
+
+```bash
+# On the Mac (BRANCH is the branch to deploy):
+T=$(mktemp -d) && curl -fsSL https://github.com/christya95/AmoreGymBro/archive/refs/heads/BRANCH.tar.gz | tar -xz -C "$T" --strip-components=1 && COPYFILE_DISABLE=1 tar --format ustar -C "$T" -cf - app Dockerfile requirements.txt entrypoint.sh .dockerignore deploy/update-nas-coach.sh | ssh Joss@192.168.2.49 'cat > /home/Joss/coach-bundle.tar && tar -xOf /home/Joss/coach-bundle.tar deploy/update-nas-coach.sh > /home/Joss/update-nas-coach.sh && echo UPLOADED'
+ssh -t Joss@192.168.2.49 'sudo sh /home/Joss/update-nas-coach.sh /home/Joss/coach-bundle.tar'
+```
+
 For an ordinary restart, without resolving secrets again:
 
 ```bash
