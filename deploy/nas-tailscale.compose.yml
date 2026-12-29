@@ -8,7 +8,7 @@ services:
         condition: service_healthy
         restart: true
     environment:
-      TS_HOSTNAME: amoregymbro
+      TS_HOSTNAME: amoresheroacademy
       TS_USERSPACE: "true"
       TS_AUTH_ONCE: "true"
       # Allow time for the user's interactive first-device authorization.

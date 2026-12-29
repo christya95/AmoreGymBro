@@ -3,6 +3,7 @@
 Visible brand: **AMORE’S HERO ACADEMY** (two lines on sign-in: AMORE’S / HERO ACADEMY), slogan “Plus Ultra. A little stronger, every day.”
 The sign-in roles are **Hero** (owner) and **Trainer**. The old name AMORE GYM BRO stays wherever it is an identifier: the Hevy folder and
 routine notes, the 1Password vault, the NAS folder, Compose project, containers, volumes and database. Never rename those for branding.
+One exception: the Tailscale device is named `amoresheroacademy` (admin console and `TS_HOSTNAME`), because it appears in the shared link.
 The GitHub repository is `christya95/AmoresHeroAcademy` (renamed from `AmoreGymBro`; the old address redirects). Coach: **Professor Zeus**, spelled exactly that way.
 Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.md) for app work; this file owns project invariants.
 
