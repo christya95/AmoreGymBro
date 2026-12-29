@@ -19,12 +19,25 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 fail() { printf '%s\n' "STOPPED: $1" >&2; exit 1; }
 
 test -f "$BUNDLE" || fail "bundle not found. Nothing was changed."
+# Work from a private copy, so the upload cannot be swapped between the checks and the unpacking.
+UPLOAD=$BUNDLE
+BUNDLE=$(mktemp)
+trap 'rm -f "$BUNDLE"' EXIT
+cat "$UPLOAD" > "$BUNDLE"
 cd "$BASE" || fail "$BASE not found. Nothing was changed."
 for needed in nas-coach.compose.yml nas-tailscale.compose.yml start-coach.sh .env.app.references source/app; do
   test -e "$needed" || fail "$BASE/$needed is missing. Nothing was changed."
 done
 tar -tf "$BUNDLE" app/main.py Dockerfile requirements.txt entrypoint.sh >/dev/null 2>&1 \
   || fail "the bundle is incomplete. Nothing was changed."
+# This script can run as root without a password (see install-nas-updater.sh), so the bundle is
+# untrusted input: plain files and folders only, with no absolute paths, "..", or links.
+if tar -tf "$BUNDLE" 2>/dev/null | grep -Eq '^/|(^|/)\.\.(/|$)'; then
+  fail "the bundle has an absolute or parent path. Nothing was changed."
+fi
+if tar -tvf "$BUNDLE" | grep -Evq '^[-d]'; then
+  fail "the bundle has a link or special file. Nothing was changed."
+fi
 
 # Settings first, so a bad reference stops the update before the source or containers change.
 cp -p nas-coach.compose.yml "nas-coach.compose.yml.before-$STAMP"
@@ -80,5 +93,5 @@ docker build -t amoregymbro-coach:local source \
 # The launcher recreates coach and Tailscale together; never replace the coach alone.
 ./start-coach.sh || fail "the launcher failed. Check container health; rollback image is amoregymbro-coach:before-$STAMP."
 
-rm -f "$BUNDLE"
+rm -f "$UPLOAD"
 printf '%s\n' "UPDATED. Rollback image: amoregymbro-coach:before-$STAMP. Previous source: $BASE/source.before-$STAMP."
