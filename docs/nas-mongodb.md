@@ -53,7 +53,8 @@ One-time setup, run by the owner because each step asks for the NAS password:
 # 2. Put this Mac's SSH key on the NAS (run ssh-keygen -t ed25519 first if the Mac has no key):
 ssh-copy-id Joss@192.168.2.49
 # 3. From the repo on the Mac, install the root-owned updater and its sudo rule on the NAS:
-scp deploy/update-nas-coach.sh deploy/install-nas-updater.sh Joss@192.168.2.49:/home/Joss/ && ssh -t Joss@192.168.2.49 'sudo sh /home/Joss/install-nas-updater.sh'
+# (Piped through ssh on purpose: scp on this NAS saves to a different folder than /home/Joss.)
+for f in update-nas-coach.sh install-nas-updater.sh; do ssh Joss@192.168.2.49 "cat > /home/Joss/$f" < deploy/$f || break; done && ssh -t Joss@192.168.2.49 'sudo sh /home/Joss/install-nas-updater.sh'
 ```
 
 Step 3 copies the updater to `/usr/local/sbin/amore-update-coach` (root-owned) and adds `/etc/sudoers.d/amore-coach-update`, which
