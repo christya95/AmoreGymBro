@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Sign in · AMORE GYM BRO{% endblock %}
+{% block title %}Sign in · AMORE’S HERO ACADEMY{% endblock %}
 {% block body_class %}login-page{% endblock %}
 {% block app_brand %}{% endblock %}
 {% block body %}
@@ -7,17 +7,26 @@
     <div class="login-symbol" aria-hidden="true">
       {% include "brand_logo.html" %}
     </div>
-    <h1 class="login-wordmark"><span>AMORE</span><span>GYM BRO</span></h1>
-    <p class="lead">A little stronger, every day.</p>
+    <h1 class="login-wordmark"><span>AMORE’S</span><span>HERO ACADEMY</span></h1>
+    <p class="lead"><strong class="login-motto">Plus Ultra.</strong> A little stronger, every day.</p>
   </header>
   <form class="card login-card" method="post" action="/login" aria-labelledby="signin-title">
     <h2 id="signin-title">Sign in</h2>
     {% if error %}
       <p class="banner bad" role="alert">{{ error }}</p>
     {% endif %}
+    {% if trainer_enabled %}
+    <fieldset class="role-switch">
+      <legend>Who is signing in?</legend>
+      <div class="role-options">
+        <label><input type="radio" name="role" value="owner" {% if chosen_role != 'trainer' %}checked{% endif %}><span>Hero</span></label>
+        <label><input type="radio" name="role" value="trainer" {% if chosen_role == 'trainer' %}checked{% endif %}><span>Trainer</span></label>
+      </div>
+    </fieldset>
+    {% endif %}
     <label for="password">Password</label>
     <input aria-describedby="signin-help" id="password" name="password" type="password" autocomplete="current-password" required>
     <button type="submit">Continue</button>
-    <p id="signin-help" class="meta login-help">Open your saved training with your app password.</p>
+    <p id="signin-help" class="meta login-help">{% if trainer_enabled %}The Hero sees everything. The Trainer gets a read-only view of the Hero’s training.{% else %}Open your saved training with your app password.{% endif %}</p>
   </form>
 {% endblock %}

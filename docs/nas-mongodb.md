@@ -1,4 +1,4 @@
-# 🗄️ AMORE GYM BRO: MongoDB on the NAS
+# 🗄️ AMORE’S HERO ACADEMY: MongoDB on the NAS
 
 ## ✅ Verified installation — 1 November 2026
 
@@ -29,6 +29,39 @@ sudo /home/Joss/AmoreGymBro/start-coach.sh
 ```
 
 Both use the protected project service-account token and official CLI to resolve only required 1Password references. `start-coach.sh` loads the coach and Tailscale overlay with `.env.coach`, recreating both containers together; it joins the existing external database network and does not recreate MongoDB. Its source template is `deploy/start-nas-coach.sh`. Source lives in `source/`; image `amoregymbro-coach:local` was built on the NAS. Repository templates are `deploy/nas-coach.compose.yml`, `deploy/nas-tailscale.compose.yml` and `deploy/nas-mongodb.compose.yml`. Keep their shared network and explicit volume names stable.
+
+To update the coach from a GitHub branch, upload a bundle from the Mac and run `deploy/update-nas-coach.sh` on the NAS. It backs up
+the source and settings, optionally wires the `TRAINER_PASSWORD` reference (`--with-trainer`, checked privately before any container
+changes), rebuilds `amoregymbro-coach:local`, keeps the previous image as `amoregymbro-coach:before-<time>` and then runs the launcher:
+
+```bash
+# On the Mac (BRANCH is the branch to deploy):
+T=$(mktemp -d) && curl -fsSL https://github.com/christya95/AmoresHeroAcademy/archive/refs/heads/BRANCH.tar.gz | tar -xz -C "$T" --strip-components=1 && COPYFILE_DISABLE=1 tar --format ustar -C "$T" -cf - app Dockerfile requirements.txt entrypoint.sh .dockerignore deploy/update-nas-coach.sh | ssh Joss@192.168.2.49 'cat > /home/Joss/coach-bundle.tar && tar -xOf /home/Joss/coach-bundle.tar deploy/update-nas-coach.sh > /home/Joss/update-nas-coach.sh && echo UPLOADED'
+ssh -t Joss@192.168.2.49 'sudo sh /home/Joss/update-nas-coach.sh /home/Joss/coach-bundle.tar'
+```
+
+### Deploy from the Mac without passwords
+
+`deploy/deploy-from-mac.sh [git-ref]` does the whole update in one command: it bundles the committed files of that ref (default
+`HEAD`), uploads them, runs the updater and waits until `/login` answers. It prints `LIVE: ...` or `STOPPED: ...`. In Claude Code,
+asking to deploy uses the `deploy-nas` project skill, which runs this script.
+
+One-time setup, run by the owner because each step asks for the NAS password:
+
+```bash
+# 1. In the NAS settings, turn SSH on and leave it on (its auto shut-off would block later deploys).
+# 2. Put this Mac's SSH key on the NAS (run ssh-keygen -t ed25519 first if the Mac has no key):
+ssh-copy-id Joss@192.168.2.49
+# 3. From the repo on the Mac, install the root-owned updater and its sudo rule on the NAS:
+# (Piped through ssh on purpose: scp on this NAS saves to a different folder than /home/Joss.)
+for f in update-nas-coach.sh install-nas-updater.sh; do ssh Joss@192.168.2.49 "cat > /home/Joss/$f" < deploy/$f || break; done && ssh -t Joss@192.168.2.49 'sudo sh /home/Joss/install-nas-updater.sh'
+```
+
+Step 3 copies the updater to `/usr/local/sbin/amore-update-coach` (root-owned) and adds `/etc/sudoers.d/amore-coach-update`, which
+lets `Joss` run that copy on `/home/Joss/coach-bundle.tar` without a password, and nothing else. What that grants: anyone who can
+log in to the NAS as `Joss`, for example with the Mac's SSH key, can replace the coach app's code. The updater refuses bundles with
+links, special files or paths outside the source folder. Undo with `sudo sh /home/Joss/install-nas-updater.sh --remove`. A later
+change to `update-nas-coach.sh` takes effect only after step 3 is run again; a NAS firmware update may also remove the setup.
 
 For an ordinary restart, without resolving secrets again:
 

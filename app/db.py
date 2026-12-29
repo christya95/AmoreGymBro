@@ -160,6 +160,10 @@ CREATE TABLE IF NOT EXISTS garmin_state (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   body_json TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS trainer_desk (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  body_json TEXT NOT NULL
+);
 
 CREATE INDEX IF NOT EXISTS idx_workouts_start ON workouts(start_time);
 CREATE INDEX IF NOT EXISTS idx_webhook_jobs_due ON hevy_webhook_jobs(status, next_attempt_at);
@@ -886,6 +890,16 @@ class Database:
     def save_garmin_state(self, state):
         with self.transaction() as conn:
             conn.execute("INSERT INTO garmin_state (id, body_json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET body_json=excluded.body_json", (json.dumps(state),))
+
+    def get_trainer_desk(self):
+        """Owner's note for the trainer and the trainer's own bounded Zeus replies; separate from owner chat."""
+        with self.transaction() as conn:
+            row = conn.execute("SELECT body_json FROM trainer_desk WHERE id = 1").fetchone()
+        return json.loads(row[0]) if row else {}
+
+    def save_trainer_desk(self, desk):
+        with self.transaction() as conn:
+            conn.execute("INSERT INTO trainer_desk (id, body_json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET body_json=excluded.body_json", (json.dumps(desk, ensure_ascii=False),))
 
     def upsert_garmin_days(self, rows, synced_at):
         with self.transaction() as conn:

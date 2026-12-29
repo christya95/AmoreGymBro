@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     mongodb_auth_source: str = "admin"
     app_password: str = ""
     app_secret: str = ""
+    trainer_password: str = ""
+    trainer_daily_questions: int = 10
     hevy_webhook_authorization: str = ""
     webhook_worker_enabled: bool = True
     sync_enabled: bool = True
@@ -58,6 +60,16 @@ class Settings(BaseSettings):
         return True
 
     @property
+    def trainer_configured(self) -> bool:
+        """The read-only trainer login needs its own password, never the owner's."""
+        password = self.trainer_password.strip()
+        if not self.auth_configured:
+            return False
+        if password.lower() in {"", "change-me", "changeme"} or len(password) < 10:
+            return False
+        return password != self.app_password.strip()
+
+    @property
     def webhook_configured(self) -> bool:
         """A callback secret is usable only when it is distinct from the Hevy API key."""
         secret = self.hevy_webhook_authorization.strip()
@@ -85,6 +97,7 @@ class Settings(BaseSettings):
             self.garmin_api_key.strip(),
             self.hevy_api_key.strip(),
             self.app_password.strip(),
+            self.trainer_password.strip(),
             self.app_secret.strip(),
             self.hevy_webhook_authorization.strip(),
             self.openai_api_key.strip(),

@@ -13,6 +13,8 @@ services:
       GARMIN_SYNC_ENABLED: ${GARMIN_SYNC_ENABLED:-false}
       APP_PASSWORD: ${APP_PASSWORD:?Unlock 1Password and use op run}
       APP_SECRET: ${APP_SECRET:?Unlock 1Password and use op run}
+      # Optional read-only trainer login; empty keeps it off.
+      TRAINER_PASSWORD: ${TRAINER_PASSWORD:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       HEVY_WEBHOOK_AUTHORIZATION: ${HEVY_WEBHOOK_AUTHORIZATION:-}
       DATABASE_BACKEND: mongodb
