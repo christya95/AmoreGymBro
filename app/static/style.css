@@ -140,7 +140,7 @@ button:disabled { opacity: .4; cursor: default; }
 .chart-line { stroke: #8ba6c9; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .chart-point { fill: #8ba6c9; stroke: var(--card-solid); stroke-width: 2; }
 .chart-labels { display: flex; justify-content: space-between; font-size: .62rem; color: #8b909b; padding: 0 8px; }
-.chart-data { font-size: .73rem; color: #747985; margin-top: 16px; }
+.chart-data { font-size: .73rem; color: var(--muted); margin-top: 16px; }
 summary { cursor: pointer; min-height: 36px; padding: 8px 0; }
 .chart-data ul { list-style: none; margin: 6px 0 0; padding: 0; }
 .chart-data li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -227,6 +227,7 @@ button.signout { white-space: nowrap; }
   letter-spacing: .04em;
 }
 .login-header .lead { margin: 0; font-size: .88rem; }
+.login-motto { color: var(--text); font-weight: 650; letter-spacing: .02em; }
 .login-page .login-card { padding: 28px; border-radius: 28px; margin: 0; }
 .login-card h2 { text-align: center; font-size: 1.13rem; margin-bottom: 23px; }
 .login-card label { text-align: center; color: #646b79; margin-bottom: 12px; }
@@ -483,3 +484,62 @@ body { min-height: 100svh; }
 .garmin-sync-progress:empty { display: none; }
 .garmin-day .garmin-metrics dd { font-size: clamp(.9rem, 3.7vw, 1.35rem); }
 @media (max-width: 420px) { .garmin-actions { grid-template-columns: 1fr; } }
+
+/* Guide button, sign-in role choice, first-run checklist and the read-only Trainer view. Token colours only, so both themes work. */
+.help-link { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; margin-left: auto; border: 1px solid var(--card-line); border-radius: 50%; background: var(--card); color: var(--secondary-ink); box-shadow: var(--shadow); font-size: 1.05rem; font-weight: 650; text-decoration: none; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.help-link + button.theme-toggle { margin-left: 0; }
+@media (hover: hover) { .help-link:hover { background: var(--card-solid); } }
+.section-head .pill { margin: 0; flex-shrink: 0; }
+.role-switch { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
+.role-switch legend { width: 100%; padding: 0; margin: 0 0 12px; text-align: center; font-size: .86rem; font-weight: 600; color: var(--muted); }
+.role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--field-line); border-radius: 999px; background: var(--field); box-shadow: var(--field-shadow); }
+.role-switch label { position: relative; margin: 0; }
+.role-switch input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.role-switch span { display: grid; place-items: center; min-height: 44px; border-radius: 999px; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.role-switch input:checked + span { background: var(--primary-bg); color: var(--primary-ink); box-shadow: var(--primary-shadow); }
+.role-switch input:focus-visible + span { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.start-steps { list-style: none; margin: 0; padding: 0; }
+.start-steps li { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.start-steps li:last-child { padding-bottom: 0; }
+.start-steps li > div { flex: 1; min-width: 0; }
+.start-mark { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--secondary-bg); color: var(--secondary-ink); font-size: .82rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.start-steps .is-done .start-mark { background: var(--mint-bg); color: var(--mint-ink); }
+.start-title { margin: 3px 0 4px; font-weight: 600; color: var(--text); }
+.start-steps .is-done .start-title { margin-bottom: 0; color: var(--muted); font-weight: 500; }
+.start-steps .meta { margin-bottom: 2px; }
+.start-where { margin: 0; color: var(--secondary-ink); font-size: .82rem; font-weight: 600; }
+.home-link-card { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.home-link-card .title { margin-bottom: 2px; color: var(--text); }
+.home-link-card > svg { width: 18px; color: var(--muted); }
+.trainer-page .dashboard-header .lead, .help-page header .lead { margin-top: 8px; }
+.trainer-page .dashboard-header { align-items: flex-start; }
+.trainer-note { margin-bottom: 8px; font-size: 1rem; line-height: 1.6; color: var(--text); }
+.trainer-goal { font-weight: 600; color: var(--text); }
+.trainer-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.trainer-totals > div { display: flex; flex-direction: column; min-width: 0; }
+.trainer-totals dt { order: 1; margin-top: 4px; font-size: .72rem; color: var(--muted); }
+.trainer-totals dd { margin: 0; font-size: clamp(1.4rem, 5vw, 1.8rem); font-weight: 650; line-height: 1.2; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--text); }
+.trainer-page .workout-list { margin-bottom: 14px; }
+.trainer-page .list .workout-tile { padding: 14px; border-radius: 18px; }
+.trainer-day { margin-bottom: 4px; border-top: 1px solid var(--line); }
+.trainer-day > summary { color: var(--text); }
+.trainer-exercises, .trainer-checkins { list-style: none; margin: 0 0 12px; padding: 0; }
+.trainer-exercises li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: .86rem; }
+.trainer-exercises li:last-child, .trainer-checkins li:last-child { border-bottom: 0; }
+.trainer-exercises strong { font-weight: 600; }
+.trainer-exercises span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.trainer-checkins li { padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+.trainer-checkins p { margin: 0 0 4px; font-size: .88rem; }
+.trainer-table { width: 100%; margin: 0 0 12px; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; color: var(--text); }
+.trainer-table th, .trainer-table td { padding: 10px 6px 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
+.trainer-table thead th { color: var(--muted); font-size: .72rem; font-weight: 600; }
+.trainer-table td { text-align: right; }
+.trainer-table thead th:not(:first-child) { text-align: right; }
+.trainer-page .zeus-chat-heading { margin-bottom: 8px; }
+.trainer-page .zeus-messages { margin-top: 16px; }
+.guide-list { margin: 0; }
+.guide-list > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.guide-list > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.guide-list dt { margin-bottom: 4px; font-weight: 600; color: var(--text); }
+.guide-list dt .pill { margin: 0; }
+.guide-list dd { margin: 0; color: var(--muted); font-size: .88rem; }

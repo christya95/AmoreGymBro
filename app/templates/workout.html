@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ workout.title or "Workout" }} · AMORE GYM BRO{% endblock %}
+{% block title %}{{ workout.title or "Workout" }} · AMORE’S HERO ACADEMY{% endblock %}
 {% block body %}
-  <a class="back" href="/">Back to saved workouts</a>
+  <a class="back" href="{{ '/trainer#workouts' if viewer_role == 'trainer' else '/' }}">Back to saved workouts</a>
   <header>
     <p class="pill">{{ confirmed }}</p>
     <h1>{{ workout.title or "Untitled workout" }}</h1>

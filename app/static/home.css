@@ -74,6 +74,7 @@
 .home-page .bar-label { font-size: .66rem; }
 .home-page .chart-note { font-size: .72rem; line-height: 1.6; color: var(--muted); }
 .home-page .training-empty { padding: 22px 0 6px; }
+.home-page .home-link-card { padding: 18px 24px; }
 .home-page .home-sync { scroll-margin-top: 18px; padding: 18px 24px; }
 .home-page .home-sync > summary { gap: 12px; padding: 4px 0; min-height: 48px; }
 .home-page .sync-summary-copy { flex: 1; min-width: 0; }

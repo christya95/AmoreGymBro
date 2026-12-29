@@ -126,3 +126,25 @@ def home_brief(database, timezone_name="America/Toronto", *, now=None):
     return {"date": today.isoformat(), "date_label": f"{today:%A}, {today:%b} {today.day}",
             "weekday": weekday, "has_plan": bool(plan),
             "plan_name": plan["name"] if plan else None, "today": scheduled, "next_session": next_session}
+
+
+def getting_started(database, *, hevy_configured: bool, plan_gaps: list[str]) -> dict:
+    """First-run checklist read from saved state. A step is done only when its record exists.
+
+    Steps name the tab to use instead of linking to it: the bottom menu owns global navigation.
+    """
+    synced = bool(database.get_sync_state().get("last_success_at"))
+    steps = [
+        {"title": "Copy your workouts from Hevy", "done": synced, "where": "Hevy library & sync, further down this page",
+         "detail": "Brings in the sessions and body weight you already saved in Hevy. Nothing in Hevy changes."
+         if hevy_configured else "The Hevy key has to be added on the server before the first copy."},
+        {"title": "Save your goal and details", "done": not plan_gaps, "where": "Goals tab",
+         "detail": ("Still needed: " + ", ".join(plan_gaps) + ".") if plan_gaps
+         else "Your goal, body details and training days are saved."},
+        {"title": "Ask Zeus for a weekly plan", "done": bool(database.latest_training_plan()), "where": "Zeus tab",
+         "detail": "Zeus drafts proposed sessions from your goal and details. You review them first."},
+        {"title": "Log how you feel", "done": bool(database.list_check_ins(limit=1)), "where": "Check-ins tab",
+         "detail": "A quick note on energy, sleep or soreness, in your own words."},
+    ]
+    done = sum(step["done"] for step in steps)
+    return {"steps": steps, "done_count": done, "total": len(steps), "complete": done == len(steps)}

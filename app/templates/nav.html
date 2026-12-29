@@ -1,8 +1,16 @@
 {% from "icons.html" import icon %}
 <nav class="tabs" aria-label="Sections">
+  {% if viewer_role == 'trainer' %}
+    {# Read-only login: only pages this role can open. #}
+    {% for href, label, name in [('/trainer', 'Client', 'home'), ('/history', 'History', 'history'), ('/help', 'Guide', 'guide')] %}
+      {% set active = (request.url.path.startswith('/history') or request.url.path.startswith('/workouts/')) if href == '/history' else request.url.path == href %}
+      <a href="{{ href }}" {% if active %}class="active" aria-current="page"{% endif %}>{{ icon(name) }}<span>{{ label }}</span></a>
+    {% endfor %}
+  {% else %}
   {% for href, label, name in [('/', 'Home', 'home'), ('/history', 'History', 'history'), ('/goals', 'Goals', 'goals'), ('/check-ins', 'Check-ins', 'check'), ('/coach', 'Zeus', 'zeus')] %}
-    {% set active = (request.url.path in ['/', '/garmin', '/hevy/routines'] or request.url.path.startswith('/workouts/')) if href == '/' else request.url.path.startswith(href) %}
+    {% set active = (request.url.path in ['/', '/garmin', '/hevy/routines', '/trainer', '/help'] or request.url.path.startswith('/workouts/')) if href == '/' else request.url.path.startswith(href) %}
     {% if href == '/coach' and request.url.path == '/plan' %}{% set active = true %}{% endif %}
     <a href="{{ href }}" {% if active %}class="active" aria-current="page"{% endif %}>{{ icon(name) }}<span>{{ label }}</span></a>
   {% endfor %}
+  {% endif %}
 </nav>

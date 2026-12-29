@@ -1,8 +1,8 @@
-# 💪 AMORE GYM BRO
+# 💪 AMORE’S HERO ACADEMY
 
 **Legend:** 🟢 Confirmed Hevy records · 🟣 Your reports · ⌚ Garmin estimates · ⚡ On-demand AI · ✅ Human-approved changes
 
-Training receipts, watch readings and goals—with **Professor Zeus**, your science-aware gym bro. ⚡
+Training receipts, watch readings and goals—with **Professor Zeus**, your science-aware mentor. Plus Ultra: a little stronger, every day. ⚡
 
 **Jump to:** [Use it](#use-it) · [Install](#install) · [Architecture](#architecture) · [AI, LangChain & RAG](#ai-langchain-and-rag) · [Database](#database) · [Hevy](#hevy) · [Garmin](#garmin) · [Development](#development)
 
@@ -15,6 +15,12 @@ Training receipts, watch readings and goals—with **Professor Zeus**, your scie
 - **Goals & profile:** reported details and estimated daily macros.
 - **Check-ins:** how you feel; **Zeus:** questions and adjustments.
 - **Weekly plan:** proposed sets, reps and trial loads—not completed lifts.
+- **Trainer view:** a read-only summary for your personal trainer, with a health note you write. Open it from Home.
+- **? button:** a short guide to the tabs and the data labels. New installs also get a setup checklist on Home.
+
+### Trainer sign-in (optional)
+
+Set `TRAINER_PASSWORD` (≥10 characters, different from `APP_PASSWORD`) through 1Password and recreate the coach. The sign-in screen then offers **Hero / Trainer** (Hero is the owner). The trainer can read the Trainer page, History and saved workouts, and ask a trainer-voiced Zeus up to `TRAINER_DAILY_QUESTIONS` times a day on your API key. They cannot edit, sync, see your Zeus chat or change the plan. Changing the password signs them out. The app stays private: a trainer on their own phone still needs access to your tailnet.
 
 No Mac, SSH or vault unlock needed. Away from home, connect the iPhone's Tailscale VPN and open the private HTTPS app address. [Remote access and verification](docs/remote-access.md)
 
