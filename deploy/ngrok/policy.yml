@@ -1,0 +1,38 @@
+# ngrok Traffic Policy: runs at ngrok's edge, before any request can reach the NAS.
+# __GATE_PASSWORD__ is filled in inside the container from 1Password; never write a real one here.
+on_http_request:
+  - name: Slow down floods and gate-password guessing
+    actions:
+      - type: rate-limit
+        config:
+          name: per-visitor
+          algorithm: sliding_window
+          capacity: 240
+          rate: 60s
+          bucket_key: ["conn.client_ip"]
+  - name: Gate password, then keep it from the app
+    actions:
+      - type: basic-auth
+        config:
+          realm: Hero Academy
+          credentials: ["friend:__GATE_PASSWORD__"]
+      - type: remove-headers
+        config:
+          headers: ["authorization"]
+  - name: Never public
+    expressions: ["req.url.path.startsWith('/webhooks')"]
+    actions:
+      - type: deny
+        config:
+          status_code: 404
+  # The app itself has no sign-in limit, so guessing the Hero or Trainer password is limited here.
+  - name: App sign-in attempts
+    expressions: ["req.method == 'POST' && req.url.path == '/login'"]
+    actions:
+      - type: rate-limit
+        config:
+          name: sign-in
+          algorithm: sliding_window
+          capacity: 10
+          rate: 600s
+          bucket_key: ["conn.client_ip"]

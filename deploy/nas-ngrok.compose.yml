@@ -1,0 +1,26 @@
+# Optional public link for friends without Tailscale. A project of its own: starting, stopping or
+# removing it never recreates the coach, MongoDB or Tailscale. Start it with start-ngrok.sh.
+name: amoregymbro-ngrok
+services:
+  ngrok:
+    image: ngrok/ngrok:3.39.17-alpine
+    entrypoint: ["sh", "/config/run.sh"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Use start-ngrok.sh}
+      NGROK_GATE_PASSWORD: ${NGROK_GATE_PASSWORD:?Use start-ngrok.sh}
+      NGROK_DOMAIN: ${NGROK_DOMAIN:?Use start-ngrok.sh}
+      HOME: /tmp
+    volumes:
+      - ./ngrok:/config:ro
+    # Outbound only: no published ports. Rendered files live in memory.
+    tmpfs:
+      - /tmp:mode=1777
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    restart: unless-stopped
+networks:
+  default:
+    external: true
+    name: amoregymbro-nas_default

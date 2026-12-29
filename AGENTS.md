@@ -172,6 +172,8 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
   89-day expiry; running containers survive vault lock/token expiry, but secret resolution for recreation requires valid access.
 - Keep NAS administration, SMB, Docker and MongoDB private; no UGREENLink, DDNS or router forwarding. Gym/cellular access requires separately
   verified private authentication. Tailscale Serve is the private app path, never Funnel, a subnet router, exit node or Tailscale SSH.
+  The only public path is the optional ngrok link (`deploy/start-ngrok.sh`), off by default and started by the owner: gate password at
+  ngrok, then the app login. Never weaken or bypass the gate, enable ngrok Full Capture or commit the ngrok domain.
   The userspace helper shares only the coach network namespace and retains its identity in `amoregymbro_tailscale_nas_state` (private keys).
   Recreate coach/helper together through `deploy/start-nas-coach.sh`; do not replace coach alone. Preserve existing tailnet rules and app login;
   verify HTTPS after restart and ask for a real iPhone cellular check before claiming it works remotely. Keep device authorization URLs out of

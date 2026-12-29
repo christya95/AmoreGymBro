@@ -22,6 +22,27 @@ The optional Compose overlay adds one unprivileged userspace Tailscale container
 
 The named NAS-local volume `amoregymbro_tailscale_nas_state` retains the node identity and private keys. Protect it as secret material; never commit, expose, delete or copy it into public backups. The read-only `tailscale/serve.json` contains a domain placeholder, not credentials. Docker logging is disabled for this helper because initial authentication may emit sensitive login URLs; use narrowly filtered live status for diagnosis.
 
+## Public link for friends (optional, off by default)
+
+Friends without Tailscale can use one public HTTPS address on ngrok's free plan. It opens **the real app**, so it has two locks: a shared
+**gate password** checked by ngrok before anything reaches the NAS, then the normal Hero / Trainer sign-in. Give friends the gate and
+Trainer passwords only; the Hero password can change records and plans. Trainer access shows real training, weight, check-in and Garmin data.
+
+`deploy/nas-ngrok.compose.yml` runs one outbound-only container in its own Compose project. Starting or stopping it never touches the
+coach, MongoDB or Tailscale. The edge rules in `deploy/ngrok/policy.yml` limit floods and sign-in guesses, block `/webhooks` and remove the
+gate password from requests. Keep **Full Capture off** in ngrok's Data Retention settings; it would store private pages at ngrok.
+
+1. In the 1Password item that holds `APP_PASSWORD`, add `NGROK_AUTHTOKEN` (ngrok dashboard → Your Authtoken) and `NGROK_GATE_PASSWORD`
+   (20 to 100 letters, digits, `-` or `_`). Never put either in chat, Git or a command.
+2. Copy `nas-ngrok.compose.yml`, `start-ngrok.sh`, `stop-ngrok.sh` and `ngrok/` from `deploy/` into the NAS app folder.
+3. On the NAS: `sudo ./start-ngrok.sh YOUR-NAME.ngrok-free.dev`. It prints `LIVE` only after a stranger gets 401 and the gate password
+   opens the sign-in page; otherwise it takes the link down.
+4. Turn it off: `sudo ./stop-ngrok.sh`. While on, it returns by itself after a NAS restart. To shut one friend out, change the gate
+   password (and the Trainer password), then start again.
+
+Free plan: 1 GB and 20,000 requests a month; past that the link stops until the next month. Visitors first see an ngrok notice and press
+**Visit Site**. Tailscale stays the private path for the owner.
+
 ## Restart and update safely
 
 **Coach and helper are a deployment pair.** Every coach replacement must recreate Tailscale against the new container's network namespace. Always include both Compose files and explicitly recreate both services through the NAS launcher. `depends_on.restart` helps with Compose-managed changes but does not cover every runtime failure or a direct `docker restart`.

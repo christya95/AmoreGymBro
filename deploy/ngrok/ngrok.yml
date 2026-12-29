@@ -1,0 +1,18 @@
+# The authtoken comes from the NGROK_AUTHTOKEN environment variable, never this file.
+version: 3
+agent:
+  console_ui: false
+  log: stdout
+  log_level: warn
+  log_format: logfmt
+  # Pages hold private records: keep no copies and offer no local or remote control panel.
+  inspect_db_size: -1
+  web_addr: false
+  remote_management: false
+  update_check: false
+endpoints:
+  - name: hero-academy
+    url: https://__DOMAIN__
+    traffic_policy_file: /tmp/policy.yml
+    upstream:
+      url: http://coach:8787
