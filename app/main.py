@@ -110,7 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if close:
             close()
 
-    app = FastAPI(title="AmoreGymBro", lifespan=lifespan)
+    app = FastAPI(title="Amore’s Hero Academy", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = database
     app.state.sync_lock = threading.Lock()
