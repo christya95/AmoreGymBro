@@ -3,7 +3,7 @@
 {% block body %}
   <header>
     <p class="eyebrow">From saved workouts</p>
-    <h1>History</h1><p class="lead">Choose a period, then open an exercise to see your saved sets.</p>
+    <h1>History</h1><p class="lead">Choose a period, then open an exercise to see {{ "the client’s" if viewer_role == "trainer" else "your" }} saved sets by date.</p>
   </header>
   {% include "period_selector.html" %}
   <p class="pill">{{ confirmed }}</p>
@@ -27,10 +27,11 @@
         <dd>{{ totals.warmup_set_count }}</dd>
       </div>
       <div>
-        <dt>Volume</dt>
+        <dt>Total volume</dt>
         <dd>{{ volume_line }}</dd>
       </div>
     </dl>
+    <p class="meta">Total volume adds up every working set (weight × reps) from all {{ totals.confirmed_workout_count }} workout{{ "" if totals.confirmed_workout_count == 1 else "s" }} in this period.</p>
     {% for gap in gaps %}
       <p class="meta">{{ gap }}</p>
     {% endfor %}
@@ -41,7 +42,9 @@
         <li>
           <a class="card link exercise-tile" href="/history/exercise?key={{ exercise.key | urlencode }}&amp;period={{ period.key }}">
             <span class="title">{{ exercise.title }}</span>
-            <span class="meta">{{ period.record_label }}: {{ exercise.record_line }} · volume {{ exercise.volume_line }}</span>
+            {% if exercise.sessions %}<span class="meta exercise-dates">Done {% for session in exercise.sessions[:3] %}{% if session.start_time %}<time datetime="{{ session.start_time }}" data-date-only>{{ session.start_time }}</time>{% else %}on an undated day{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}{% if exercise.session_count > 3 %} · and {{ exercise.session_count - 3 }} earlier{% endif %}</span>{% endif %}
+            <span class="meta">{{ period.record_label }}: {{ exercise.record_line }}</span>
+            <span class="meta">{% if exercise.session_count > 1 %}Total volume over {{ exercise.session_count }} sessions: {{ exercise.volume_line }} · latest session {{ exercise.sessions[0].volume_line }}{% else %}Volume in 1 session: {{ exercise.volume_line }}{% endif %}</span>
           </a>
         </li>
       {% endfor %}
