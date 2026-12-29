@@ -53,6 +53,7 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
   `style.css` and dark in `theme.css`. Only top-level surfaces (cards, nav, top-bar buttons) use `backdrop-filter`; nested tiles are tinted fills.
   New surfaces use the tokens, not fixed colours, so both themes and the reduced-transparency fallback keep working. Keep small text at 4.5:1.
 - Explain purpose/next action; distinguish saved profile, edit form, estimated daily macros and completed history.
+- History (`app/history_view.py`) answers three questions in order: when training happened, what was done, how the last session compares. Comparisons need two sessions and a trend line needs three weighed ones; flags state logged facts (a rep drop, the user’s own note) without rating effort or form. Period totals stay under “More numbers”.
   Show provenance, saved/sync timestamps and usable empty/error states; operational failures remain discoverable when disclosures collapse.
 - Bottom menu owns global navigation. Use native collapsible Zeus/plan cards, short copy and disclosures for longer guidance.
   Preserve day links, swaps and plan access; avoid duplicate navigation cards or a global tab per detail page.

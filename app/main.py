@@ -25,6 +25,7 @@ from app.garmin_data import sync_garmin, garmin_page
 from app.db import Database, open_database
 from app.dashboard import dashboard_data, getting_started, home_brief
 from app import trainer
+from app.history_view import consistency, exercise_cards, workout_cards
 from app.hevy.client import HevyClient, HevyError
 from app.hevy.library import routine_library
 from app.hevy.sync import run_sync
@@ -457,11 +458,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if blocked:
             return blocked
         selected = history_period(period, timezone_name=settings.app_timezone)
-        exercises, totals, unit = _history_bundle(database, selected["start"], selected["end"])
+        rows = database.confirmed_exercise_rows(selected["start"], selected["end"])
+        exercises, totals, unit = _history_bundle(database, selected["start"], selected["end"], rows=rows)
+        distance_unit = (database.get_profile() or {}).get("distance_unit")
+        # The week strip always covers recent weeks, whatever period the lists below are filtered to.
+        saved = database.list_workouts(200, 0)
         return _render(
             request,
             "history.html",
             {
+                "consistency": consistency(saved, settings.app_timezone),
+                "workout_cards": workout_cards(
+                    rows, {str(item["id"]): item.get("end_time") for item in saved}, unit, distance_unit),
+                "exercise_cards": exercise_cards(exercises, unit, distance_unit),
                 "notice": HISTORY_NOTICE,
                 "confirmed": CONFIRMED_LABEL,
                 "volume_note": VOLUME_NOTE,
@@ -960,9 +969,11 @@ def _measurement_lines(measurement: dict | None, weight_unit: str | None) -> lis
     return lines
 
 
-def _history_bundle(database: Database, start: str | None = None, end: str | None = None):
+def _history_bundle(database: Database, start: str | None = None, end: str | None = None, rows: list[dict] | None = None):
     profile = database.get_profile() or {}
-    summary = summarize(database.confirmed_exercise_rows(start, end), database.count_active(start, end))
+    if rows is None:
+        rows = database.confirmed_exercise_rows(start, end)
+    summary = summarize(rows, database.count_active(start, end))
     exercises = prepare_exercises(
         summary["exercises"],
         profile.get("weight_unit"),
