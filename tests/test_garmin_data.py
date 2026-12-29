@@ -2,9 +2,11 @@ from copy import deepcopy
 from datetime import datetime, timezone, date
 import json
 import re
+from zoneinfo import ZoneInfo
 
 import pytest
 
+from app.config import Settings
 from app.db import Database
 from app.garmin_data import sync_garmin, garmin_context, normalize_days
 from app.coach import _tools
@@ -21,6 +23,11 @@ EXTENDED = {**ROW, 'average_stress_level': 22, 'body_battery_at_wake': 78,
     'awake_sleep_seconds': 1200, 'nap_sleep_seconds': 0,
     'waking_respiration_brpm': 15.5, 'sleeping_respiration_brpm': 13,
     'spo2_average_pct': 97, 'spo2_lowest_pct': 93, 'spo2_latest_pct': 98, 'spo2_sleep_average_pct': 96}
+
+
+def app_today():
+    # Sync rejects future dates by the app-local calendar, which trails UTC in the evening.
+    return datetime.now(ZoneInfo(Settings().app_timezone)).date().isoformat()
 
 
 class Watch:
@@ -77,7 +84,7 @@ def test_missing_values_stay_unknown_and_context_excludes_raw_data(tmp_path):
 
 def test_phone_panel_manual_sync_needs_login_and_csrf_not_a_model(tmp_path):
     client, app = signed_in(tmp_path, garmin_api_key='synthetic-garmin-secret')
-    watch = Watch([{'date':datetime.now(timezone.utc).date().isoformat(),'provider':'garmin','steps':0}])
+    watch = Watch([{'date':app_today(),'provider':'garmin','steps':0}])
     app.state.garmin_client_factory=lambda:watch
     app.state.model_factory=lambda:pytest.fail('Sync and page views must not call a model')
     assert client.post('/garmin/sync').status_code == 403
@@ -162,7 +169,7 @@ def test_garmin_details_are_authenticated_read_only_and_show_exact_daily_values(
 
 def test_details_sync_returns_to_details_and_cannot_redirect_to_an_external_site(tmp_path):
     client,app=signed_in(tmp_path,garmin_api_key='synthetic-secret')
-    app.state.garmin_client_factory=lambda:Watch([{'provider':'garmin','date':datetime.now(timezone.utc).date().isoformat(),'steps':10}])
+    app.state.garmin_client_factory=lambda:Watch([{'provider':'garmin','date':app_today(),'steps':10}])
     html=client.get('/garmin').text
     csrf=re.search('name="csrf_token" value="([^"]+)"',html)[1]
     assert client.post('/garmin/sync',data={'return_to':'garmin'}).status_code==403
