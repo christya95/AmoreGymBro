@@ -248,3 +248,46 @@ def test_getting_started_reflects_saved_state_only(tmp_path):
 def test_new_pages_require_sign_in(tmp_path, path):
     client = TestClient(create_app(settings(tmp_path, trainer_password=TRAINER_PASSWORD)))
     assert client.get(path, follow_redirects=False).headers["location"] == "/login"
+
+
+def _history_workout(workout_id, start, end, sets, note=None):
+    return {"id": workout_id, "title": "Upper", "start_time": start, "end_time": end, "updated_at": end,
+            "exercises": [{"index": 0, "title": "Triceps Rope Pushdown", "notes": note, "exercise_template_id": "TRI",
+                           "sets": [{"index": i, "type": "normal", "weight_kg": w, "reps": r} for i, (w, r) in enumerate(sets)]}]}
+
+
+def test_history_shows_dates_best_sets_and_plain_comparisons(tmp_path):
+    from datetime import datetime, timezone
+    from app.history_view import consistency, exercise_cards, workout_cards
+    from app.main import _history_bundle
+    client, app = signed_in(tmp_path)
+    db = app.state.db
+    db.apply_workout(_history_workout("a", "2026-10-21T23:30:00Z", "2026-10-22T00:08:00Z", [(13.6, 10), (15.9, 7), (13.6, 3)]), "2026-11-11T00:00:00Z")
+    db.apply_workout(_history_workout("b", "2026-11-10T12:12:00Z", "2026-11-10T12:50:00Z", [(6.8, 10), (11.34, 10), (9.07, 8)], "<i>Elbows</i> in"), "2026-11-11T00:00:00Z")
+    rows = db.confirmed_exercise_rows()
+    exercises, _, unit = _history_bundle(db, rows=rows)
+    workouts = workout_cards(rows, {"a": "2026-10-22T00:08:00Z", "b": "2026-11-10T12:50:00Z"}, unit, None)
+    assert [card["id"] for card in workouts] == ["b", "a"] and workouts[0]["minutes"] == 38
+    assert workouts[1]["exercises"][0]["rep_drop"].startswith("Reps fell from 10 to 3")
+    assert workouts[0]["exercises"][0]["rep_drop"] is None
+    card = exercise_cards(exercises, unit, None)[0]
+    assert card["change"] == "Lighter than the time before" and card["trend"] is None  # Two sessions are not a trend.
+    assert card["last"]["date"].startswith("2026-11-10") and card["previous"]["date"].startswith("2026-10-21")
+    weeks = consistency(db.list_workouts(50, 0), "America/Toronto", now=datetime(2026, 12, 28, 23, tzinfo=timezone.utc))
+    assert weeks["last_date"] == "2026-11-10" and weeks["last_ago"] == "6 weeks ago"
+    assert len(weeks["weeks"]) == 8 and weeks["weeks"][-1]["current"] and weeks["total"] == 2
+    assert sum(week["count"] for week in weeks["weeks"]) == 1  # Oct 21 is outside the eight weeks shown.
+    page = client.get("/history").text
+    assert "Consistency" in page and "By exercise" in page and "More numbers" in page
+    assert "&lt;i&gt;Elbows&lt;/i&gt; in" in page and "<i>Elbows</i>" not in page
+    assert "Lighter than the time before" in page and "Reps fell from 10 to 3" in page
+
+
+def test_history_comparisons_cover_reps_bodyweight_and_trends(tmp_path):
+    from app.history_view import _change, _trend
+    assert _change({"weight_kg": 15.87575, "reps": 11}, {"weight_kg": 15.87573, "reps": 10}) == "Same weight, more reps"
+    assert _change({"weight_kg": 20, "reps": 8}, {"weight_kg": 15, "reps": 12}) == "Heavier than the time before"
+    assert _change({"weight_kg": None, "reps": 8}, {"weight_kg": None, "reps": 8}) == "No added weight, same reps"
+    assert _change({"weight_kg": None, "reps": 8}, {"weight_kg": 10, "reps": 8}) is None
+    assert _trend([{"weight_kg": 10}, {"weight_kg": 12}], "kg") is None
+    assert _trend([{"weight_kg": 10}, {"weight_kg": 12}, None, {"weight_kg": 14}], "kg")["count"] == 3

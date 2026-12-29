@@ -11,7 +11,7 @@ Training receipts, watch readings and goals—with **Professor Zeus**, your scie
 📱 Open [the NAS app](http://192.168.2.49:8787) on home Wi-Fi. iPhone Safari: **Share → Add to Home Screen**.
 
 - **Home:** today’s proposed session, weight/goal, watch summaries and completed training.
-- **History:** confirmed workouts, records and totals.
+- **History:** weeks trained, workouts by date with the best set of each exercise, and each exercise’s last session beside the one before. Totals sit under “More numbers”.
 - **Goals & profile:** reported details and estimated daily macros.
 - **Check-ins:** how you feel; **Zeus:** questions and adjustments.
 - **Weekly plan:** proposed sets, reps and trial loads—not completed lifts.
