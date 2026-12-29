@@ -363,10 +363,6 @@ summary:active::before { background: var(--secondary-pressed); }
 .profile-details > summary > span { display: inline; }
 .profile-details small { display: block; margin: 5px 0 0; font-size: .74rem; font-weight: 400; color: #667080; }
 .details-body { padding-top: 18px; }
-.exercise-tile { min-height: 82px; border-radius: 20px; }
-.exercise-tile .title { color: #35455e; }
-.exercise-tile .meta { display: block; }
-.exercise-tile .exercise-dates { color: var(--secondary-ink); font-weight: 600; margin-bottom: 4px; }
 .exercise-card h2 { margin-bottom: 12px; }
 .sets li::marker { color: #8192a9; font-size: .8em; }
 .times dd { max-width: 63%; font-variant-numeric: tabular-nums; }
@@ -558,9 +554,15 @@ body { min-height: 100svh; }
 .streak-marks i.none { width: 6px; height: 2px; border-radius: 2px; background: var(--secondary-line); }
 .streak-label { font-size: .68rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .history-page .period-form { margin-top: 24px; }
-.history-workout h3 { margin: 0 0 2px; font-size: 1.02rem; }
-.history-workout h3 a { color: var(--text); text-decoration: none; }
-.history-workout > .meta { margin-bottom: 10px; }
+.history-workout { margin-bottom: 10px; padding-top: 10px; padding-bottom: 10px; }
+.history-workout > summary, .exercise-row > summary { padding: 4px 0; }
+.history-summary { flex: 1; min-width: 0; }
+h3.history-summary { margin: 0; }
+.history-summary .title { display: block; margin: 0 0 2px; font-size: 1.02rem; color: var(--text); }
+.history-summary .meta { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
+.history-hints { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; font-weight: 550; }
+.history-workout > .meta { margin: 12px 0 8px; font-size: .78rem; }
+.history-page .text-link { display: inline-flex; gap: 6px; font-size: .86rem; font-weight: 600; color: var(--secondary-ink); }
 .lift-list { list-style: none; margin: 0; padding: 0; }
 .lift-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: .88rem; }
 .lift-name { color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
@@ -569,11 +571,19 @@ body { min-height: 100svh; }
 .lift-note, .lift-flag { grid-column: 1 / -1; font-size: .8rem; }
 .lift-note { color: var(--lavender-ink); overflow-wrap: anywhere; }
 .lift-flag { color: var(--warn); }
-.exercise-tile .compare-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.exercise-tile .compare-row strong { color: var(--text); font-weight: 650; text-align: right; }
-.exercise-tile .compare-row > :last-child { text-align: right; }
-.exercise-tile .lift-note { display: block; margin-top: 6px; }
-.change-tag { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: var(--secondary-bg); color: var(--secondary-ink); font-size: .72rem; font-weight: 600; }
+.exercise-rows { padding-top: 6px; padding-bottom: 6px; }
+.exercise-rows details + details { border-top: 1px solid var(--line); }
+.exercise-more > .exercise-row { border-top: 1px solid var(--line); }
+.exercise-row > summary { min-height: 60px; padding: 9px 0; }
+.exercise-row .history-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1px 12px; }
+.exercise-row .history-summary .title { margin: 0; font-size: .92rem; color: var(--text); }
+.exercise-row .history-summary .meta { grid-column: 1 / -1; }
+.exercise-last { max-width: 9.5rem; font-size: .88rem; font-weight: 600; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.exercise-body { padding: 0 0 8px 40px; }
+.exercise-body .compare-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 5px 0; font-size: .86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.exercise-body .compare-row > :last-child { text-align: right; }
+.exercise-body .compare-row strong { color: var(--text); font-weight: 650; }
+.exercise-body .lift-note { margin: 8px 0 0; }
 .trend { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .trend svg { width: 100px; height: 28px; }
 .trend polyline { fill: none; stroke: var(--secondary-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

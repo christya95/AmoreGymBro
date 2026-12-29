@@ -283,6 +283,26 @@ def test_history_shows_dates_best_sets_and_plain_comparisons(tmp_path):
     assert "Lighter than the time before" in page and "Reps fell from 10 to 3" in page
 
 
+def test_history_cards_collapse_without_hiding_flags_or_links(tmp_path):
+    client, app = signed_in(tmp_path, trainer_password=TRAINER_PASSWORD)
+    for index in range(8):
+        workout = _history_workout(f"w{index}", f"2026-11-{index + 1:02d}T12:00:00Z", f"2026-11-{index + 1:02d}T12:40:00Z",
+                                   [(20, 10), (20, 4)], "Elbows in")
+        workout["exercises"][0].update(title=f"Exercise {index}", exercise_template_id=f"E{index}")
+        app.state.db.apply_workout(workout, "2026-11-11T00:00:00Z")
+    owner = client.get("/history").text
+    trainer_client = TestClient(app)
+    trainer_client.post("/login", data={"password": TRAINER_PASSWORD, "role": "trainer"})
+    for page in (owner, trainer_client.get("/history").text):
+        # Every workout starts closed, and still announces its notes and rep drops.
+        assert page.count('<details class="card history-workout">') == 6
+        closed = page.split('<details class="card history-workout">', 1)[1].split("</summary>", 1)[0]
+        assert "1 note" in closed and "1 rep drop" in closed and "40 min" in closed
+        # Every exercise stays reachable, with the overflow behind one disclosure.
+        assert page.count('<details class="exercise-row">') == 8 and "2 more exercises" in page
+        assert page.count("/history/exercise?key=") == 8 and 'href="/workouts/w7"' in page
+
+
 def test_history_comparisons_cover_reps_bodyweight_and_trends(tmp_path):
     from app.history_view import _change, _trend
     assert _change({"weight_kg": 15.87575, "reps": 11}, {"weight_kg": 15.87573, "reps": 10}) == "Same weight, more reps"
