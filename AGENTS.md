@@ -155,6 +155,8 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
   No secret values in prompts, argv, chat, screenshots, logs or Git; never expose resolved Compose/full container inspection.
 - Production app/database run on NAS: LAN `http://192.168.2.49:8787`, internal `mongodb://mongodb:27017` on `amoregymbro-nas_default`.
   Normal app/phone use needs neither Mac, SSH nor vault unlock. Preserve NAS-local named volumes/network and existing architecture.
+- Deploy with `deploy/deploy-from-mac.sh [ref]` (Claude Code: the `deploy-nas` skill) once the owner has done the one-time setup in
+  `docs/nas-mongodb.md`. Agents never type the NAS or sudo password and never run Docker or the launcher on the NAS by hand.
 - `./start-local.sh` is development only and disables background sync; NAS remains sync owner. Stop NAS coach before intentionally enabling
   a development sync owner. Mac development still reaches production data: isolate experiments/write tests from the NAS dataset.
 - Optional Mac loopback 27019 → SSH → NAS loopback 27018 is development/Compass access. Never silently enable SSH, widen its narrow per-user
