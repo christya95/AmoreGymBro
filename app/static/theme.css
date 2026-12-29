@@ -49,6 +49,7 @@ html[data-theme="dark"] :is(.card .meta, .eyebrow, .card .eyebrow, .subtle-label
 html[data-theme="dark"] :is(.home-page .brief-date, .home-page .today-focus, .home-page .today-prescription, .home-page .brief-report, .home-page .training-scope, .home-page .training-totals dt, .home-page .sync-summary-note, .home-page .sync-details, .home-page .chart-data, .home-page .chart-note, .home-page .chart-labels) { color: var(--muted); }
 html[data-theme="dark"] :is(.zeus-exchange-note, .zeus-bubble-heading h3, .zeus-welcome > p:not([class]), .zeus-empty-note, .zeus-reply-list, .zeus-uncertainty, .zeus-input-note, .zeus-cost-note, .zeus-disclosure, .zeus-details small, .zeus-submit-status) { color: var(--muted); }
 html[data-theme="dark"] :is(.disclosure > summary, .profile-details > summary, .zeus-details > summary, .zeus-disclosure summary, .profile-edit-link, .chart-data a, .chart-data strong, .text-link, .home-page .sync-summary-title, .zeus-speaker) { color: var(--secondary-ink); }
+html[data-theme="dark"] .brand-logo { filter: invert(1); }
 html[data-theme="dark"] .estimate-pill { background: var(--tint-sky); color: #c0d5f5; }
 html[data-theme="dark"] .home-page .weight-goal :is(p, .eyebrow) { color: var(--lavender-ink); }
 html[data-theme="dark"] :is(.home-page .brief-report, .home-page .training-totals, .home-page .training-totals > div, .home-page .hevy-connection, .home-page .sync-details) { border-color: var(--line); }
