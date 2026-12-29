@@ -1,4 +1,4 @@
-# 🗄️ AMORE GYM BRO: MongoDB on the NAS
+# 🗄️ AMORE’S HERO ACADEMY: MongoDB on the NAS
 
 ## ✅ Verified installation — 1 November 2026
 

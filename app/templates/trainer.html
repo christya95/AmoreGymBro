@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Trainer view · AMORE’S HERO ACADEMY{% endblock %}
+{% block body_class %}trainer-page{% endblock %}
+{% block body %}
+  <header class="top dashboard-header">
+    <div>
+      <p class="pill report-pill">Read-only</p>
+      <h1>{% if is_owner %}Trainer view{% else %}Client overview{% endif %}</h1>
+      <p class="lead">{% if is_owner %}This is what your trainer sees. Only you can edit the health note.{% else %}Your client’s saved training in one place. Nothing here can be changed.{% endif %}</p>
+    </div>
+    {% if not is_owner %}<form method="post" action="/logout"><button class="quiet signout" type="submit">Sign out</button></form>{% endif %}
+  </header>
+  {% if flash %}<p class="banner" role="status">{{ flash }}</p>{% endif %}
+
+  <section class="card" id="health-note" aria-labelledby="note-title">
+    <div class="section-head"><h2 id="note-title">Health note</h2><span class="pill report-pill">{% if is_owner %}Your own words{% else %}Client’s own words{% endif %}</span></div>
+    {% if note %}
+      <p class="saved-text trainer-note">{{ note.text }}</p>
+      <p class="meta">Updated <time datetime="{{ note.updated_at }}">{{ note.updated_at }}</time>. Written by the client, not a medical record.</p>
+    {% elif is_owner %}
+      <p>No note yet. Tell your trainer about symptoms, injuries or a pending checkup before they plan a session.</p>
+    {% else %}
+      <p>No health note saved. Ask your client about symptoms, injuries and medical clearance before the first session.</p>
+    {% endif %}
+    {% if is_owner %}
+    <details class="disclosure" {% if not note %}open{% endif %}>
+      <summary>{% if note %}Edit your note{% else %}Write your note{% endif %}</summary>
+      <form method="post" action="/trainer/note">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="note">What should your trainer know?</label>
+        <textarea id="note" name="note" maxlength="{{ note_max }}" aria-describedby="note-help" placeholder="For example: I got dizzy near the end of a leg day in October. I’m booking a checkup before lifting again.">{{ note.text if note else '' }}</textarea>
+        <p id="note-help" class="meta">Up to {{ note_max }} characters. Shown on this page, and sent to the AI model when you or your trainer ask Zeus. Save it empty to remove it.</p>
+        <button type="submit">Save health note</button>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="goal-title">
+    <div class="section-head"><h2 id="goal-title">Goal and details</h2><span class="pill report-pill">Client’s report</span></div>
+    {% if goals %}{% for goal in goals %}<p class="trainer-goal">{{ goal.statement }}</p>{% endfor %}{% else %}<p class="meta">No goal saved yet.</p>{% endif %}
+    {% if details %}
+    <dl class="times">{% for label, value in details %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+    {% else %}<p class="meta">No body or schedule details saved yet.</p>{% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="weight-title">
+    <div class="section-head"><h2 id="weight-title">Body weight</h2><span class="pill">Saved in Hevy</span></div>
+    <div class="metric-head">
+      <div><span class="metric-number">{{ dashboard.weight_line }}</span><p class="meta">{% if dashboard.weight_date %}Last saved <time datetime="{{ dashboard.weight_date }}" data-date-only>{{ dashboard.weight_date }}</time>{% else %}No saved measurement yet{% endif %}</p></div>
+      {% if dashboard.chart.points|length > 1 and dashboard.chart.change is not none %}<span class="delta">{{ '%+.1f'|format(dashboard.chart.change) }} {{ dashboard.weight_unit }}<small>over {{ dashboard.chart.points|length }} measurements</small></span>{% endif %}
+    </div>
+    {% if dashboard.chart.points|length > 1 %}
+    <details class="chart-data"><summary>View measurements</summary><ul>{% for point in dashboard.chart.points %}<li><time datetime="{{ point.date }}" data-date-only>{{ point.date }}</time> <strong>{{ point.value }} {{ dashboard.weight_unit }}</strong></li>{% endfor %}</ul></details>
+    {% endif %}
+  </section>
+
+  <section class="card" id="workouts" aria-labelledby="workouts-title">
+    <div class="section-head"><h2 id="workouts-title">Completed workouts</h2><span class="pill">Confirmed in Hevy</span></div>
+    <dl class="trainer-totals">
+      <div><dt>Workouts</dt><dd>{{ dashboard.totals.confirmed_workout_count }}</dd></div>
+      <div><dt>Working sets</dt><dd>{{ dashboard.totals.working_set_count }}</dd></div>
+      <div><dt>Exercises</dt><dd>{{ dashboard.exercise_count }}</dd></div>
+    </dl>
+    {% if workouts %}
+    <ul class="list workout-list">{% for workout in workouts %}<li><a class="card link workout-tile" href="/workouts/{{ workout.id }}"><span class="workout-icon" aria-hidden="true">{{ icon('dumbbell') }}</span><span class="workout-copy"><span class="title">{{ workout.title or "Untitled workout" }}</span><span class="meta">{% if workout.start_time %}<time datetime="{{ workout.start_time }}" data-date-only>{{ workout.start_time }}</time>{% else %}No start time{% endif %} · {{ workout.set_count }} logged sets</span></span>{{ icon('arrow') }}</a></li>{% endfor %}</ul>
+    <a class="button secondary" href="/history">Records and volume by exercise {{ icon('arrow') }}</a>
+    {% else %}<p class="meta">No completed workouts saved yet.</p>{% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="plan-title">
+    <div class="section-head"><h2 id="plan-title">Weekly plan</h2><span class="pill report-pill">Proposed, not completed</span></div>
+    {% if plan %}
+    <p class="meta">{{ plan.name }}. Targets the app proposed; the client may not have done them.</p>
+    {% for day in plan.days %}
+    <details class="disclosure trainer-day">
+      <summary>{{ day.day }} · {{ day.name }}</summary>
+      {% if day.focus %}<p class="meta">{{ day.focus }}</p>{% endif %}
+      <ul class="trainer-exercises">{% for exercise in day.exercises %}
+        <li><strong>{{ exercise.name }}</strong><span>{% if exercise.duration_minutes %}{{ exercise.duration_minutes }} minutes{% else %}{{ exercise.sets }} × {{ exercise.reps_min }}{% if exercise.reps_max != exercise.reps_min %}–{{ exercise.reps_max }}{% endif %} reps{% endif %}{% if exercise.load_display %} · {{ exercise.load_display }}{% if exercise.load_basis == 'per_dumbbell' %} per dumbbell{% elif exercise.load_basis == 'per_arm' %} per arm{% endif %}{% elif exercise.load_basis == 'bodyweight' %} · bodyweight{% elif exercise.load_basis == 'cardio' %} · easy pace{% endif %}</span></li>
+      {% endfor %}</ul>
+    </details>
+    {% endfor %}
+    {% else %}<p class="meta">No weekly plan saved yet.</p>{% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="checkins-title">
+    <div class="section-head"><h2 id="checkins-title">Recent check-ins</h2><span class="pill report-pill">Client’s report</span></div>
+    {% if check_ins %}
+    <ul class="trainer-checkins">{% for item in check_ins %}
+      <li><p><strong>{{ item.feeling }}</strong> · <time datetime="{{ item.created_at }}">{{ item.created_at }}</time></p>{% if item.notes %}<p class="meta saved-text">{{ item.notes }}</p>{% endif %}</li>
+    {% endfor %}</ul>
+    {% else %}<p class="meta">No check-ins saved yet.</p>{% endif %}
+  </section>
+
+  {% if garmin_days %}
+  <section class="card" aria-labelledby="garmin-title">
+    <div class="section-head"><h2 id="garmin-title">Sleep and daily activity</h2><span class="pill report-pill">Watch estimates</span></div>
+    <table class="trainer-table">
+      <thead><tr><th scope="col">Day</th><th scope="col">Steps</th><th scope="col">Sleep</th><th scope="col">Resting HR</th></tr></thead>
+      <tbody>{% for day in garmin_days %}<tr>
+        <th scope="row"><time datetime="{{ day.date }}" data-date-only>{{ day.date }}</time></th>
+        <td>{{ day.steps if day.steps is not none else '—' }}</td><td>{{ day.sleep_display }}</td>
+        <td>{{ ('%g' | format(day.resting_hr_bpm)) ~ ' bpm' if day.resting_hr_bpm is not none else '—' }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    <p class="meta">Garmin estimates, not medical readings. A dash means no reading.{% if garmin_synced_at %} Last synced <time datetime="{{ garmin_synced_at }}">{{ garmin_synced_at }}</time>.{% endif %}</p>
+  </section>
+  {% endif %}
+
+  <section class="card zeus-chat" id="ask-zeus" aria-labelledby="ask-title">
+    <div class="zeus-chat-heading"><span class="zeus-orb zeus-avatar-small" aria-hidden="true">{% include "zeus_avatar.html" %}</span><h2 id="ask-title">Ask Zeus about this client</h2></div>
+    <p class="meta">{% if is_owner %}Your trainer can ask Zeus about your saved training. You can try it here too.{% else %}Zeus answers from the saved records above.{% endif %} It cannot see form, diagnose, or change the plan.</p>
+    {% if reply %}
+    <div class="zeus-messages">
+      <article class="zeus-bubble zeus-bubble-user" aria-label="Latest trainer question"><p class="zeus-speaker">Trainer asked</p><p class="zeus-message-text">{{ reply.question }}</p></article>
+      <article class="zeus-bubble zeus-bubble-coach" aria-label="Latest answer" data-reply-id="{{ reply.reply_id }}">
+        <p class="zeus-speaker">Professor Zeus · <time datetime="{{ reply.created_at }}">{{ reply.created_at }}</time></p>
+        {% if reply.status == 'answered' %}
+          <p class="zeus-message-text">{{ reply.suggested_action }}</p>
+          {% if reply.observed_facts %}<h3>From the saved data</h3><ul class="zeus-reply-list">{% for fact in reply.observed_facts %}<li>{{ fact }}</li>{% endfor %}</ul>{% endif %}
+          {% if reply.missing_information %}<h3>Missing</h3><ul class="zeus-reply-list">{% for item in reply.missing_information %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+          {% if reply.uncertainty %}<p class="notice zeus-uncertainty">{{ reply.uncertainty }}</p>{% endif %}
+          {% if reply.supporting_workout_ids %}<div class="zeus-workout-links">{% for workout_id in reply.supporting_workout_ids %}<a href="/workouts/{{ workout_id | urlencode }}">{{ icon('dumbbell') }}<span>Confirmed workout{% if reply.supporting_workout_ids | length > 1 %} {{ loop.index }}{% endif %}</span>{{ icon('arrow') }}</a>{% endfor %}</div>{% endif %}
+        {% else %}
+          <p class="zeus-message-text">{{ reply.message or "Zeus could not answer that. Try a more specific question." }}</p>
+        {% endif %}
+      </article>
+    </div>
+    {% endif %}
+    <form class="zeus-composer" method="post" action="/trainer/ask">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" maxlength="{{ question_max }}" required aria-describedby="ask-help" placeholder="For example: What has the client done for legs in the last month, and at what loads?"></textarea>
+      <p id="ask-help" class="meta">{% if not model_configured %}Zeus is not set up on this app yet.{% elif questions_left %}{{ questions_left }} question{{ 's' if questions_left != 1 else '' }} left today. Each one uses the Hero’s paid AI credit.{% else %}Today’s questions are used up. They reset tomorrow.{% endif %}</p>
+      <button type="submit" {% if not model_configured or not questions_left %}disabled{% endif %}>{{ icon('zeus') }} Ask Zeus</button>
+    </form>
+  </section>
+
+  {% if is_owner %}
+  <section class="card" aria-labelledby="access-title">
+    <h2 id="access-title">Trainer sign-in</h2>
+    {% if trainer_enabled %}
+    <p>On. Your trainer opens this app, chooses <strong>Trainer</strong> (you are <strong>Hero</strong>) on the sign-in screen and enters the trainer password.</p>
+    <p class="meta">They can read this page, History and saved workouts, and ask Zeus. They cannot edit, sync, see your Zeus chat or change your plan. Changing the trainer password on the server signs them out.</p>
+    {% else %}
+    <p>Off. Until a trainer password is added on the server, show this page on your own phone.</p>
+    <p class="meta">The password is set as <code>TRAINER_PASSWORD</code> through 1Password, at least 10 characters and different from yours.</p>
+    {% endif %}
+    <p class="meta">The app only opens on your home Wi-Fi or your private Tailscale network, so a trainer on their own phone also needs a Tailscale invite from you.</p>
+  </section>
+  {% endif %}
+{% endblock %}

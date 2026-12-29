@@ -6,6 +6,8 @@ services:
     environment:
       APP_PASSWORD: ${APP_PASSWORD:?Use the project 1Password launcher}
       APP_SECRET: ${APP_SECRET:?Use the project 1Password launcher}
+      # Optional read-only trainer login; empty keeps it off.
+      TRAINER_PASSWORD: ${TRAINER_PASSWORD:-}
       HEVY_API_KEY: ${HEVY_API_KEY:-}
       GARMIN_API_KEY: ${GARMIN_API_KEY:-}
       GARMIN_SYNC_ENABLED: "true"

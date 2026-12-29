@@ -1,6 +1,8 @@
-# AMORE GYM BRO — developer guide
+# AMORE’S HERO ACADEMY — developer guide
 
-Visible brand: **AMORE GYM BRO**. Coach: **Professor Zeus**, spelled exactly that way.
+Visible brand: **AMORE’S HERO ACADEMY** (two lines on sign-in: AMORE’S / HERO ACADEMY), slogan “Plus Ultra. A little stronger, every day.”
+The sign-in roles are **Hero** (owner) and **Trainer**. The old name AMORE GYM BRO stays wherever it is an identifier: the Hevy folder and
+routine notes, the repository, Compose project, containers, volumes and database. Never rename those for branding. Coach: **Professor Zeus**, spelled exactly that way.
 Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.md) for app work; this file owns project invariants.
 
 ## Repo map and references
@@ -9,6 +11,7 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
 - `app/mongo.py`: primary persistence; `app/db.py`: SQLite fallback; `app/migrate_mongo.py`: explicit migration/verification.
 - `app/hevy/client.py`, `sync.py`, `library.py`: read-only Hevy access; `routine_publish.py`, `routine_update.py`: approved writes.
 - `app/coach.py`, `persona.py`, `model_errors.py`: bounded coaching, shared voice and safe provider failures.
+- `app/trainer.py`: read-only trainer overview, owner health note and bounded trainer questions.
 - `app/routine.py`, `research.py`: outline/evidence gate; `training_plan.py`, `plan_suggestions.py`: versioned plans and local decisions.
 - `app/garmin/client.py`, `app/garmin_data.py`: Personal API adapter, typed summaries, sync and presentation.
 - `app/metrics.py`, `macros.py`, `dashboard.py`, `present.py`, `periods.py`, `timeutil.py`: calculations, display and local date boundaries.
@@ -64,6 +67,20 @@ Read [.agents/skills/amore-gym-bro/SKILL.md](.agents/skills/amore-gym-bro/SKILL.
   calls or automatic POST retries. Keep duplicate-send locking, draft preservation on failure and expired-session guidance. Import only escaped
   server-rendered reply markup; use durable reply IDs, not timestamps, to distinguish results. Never hide caveats or approval controls while
   animating, replay saved replies on reload or announce every typed character. Respect reduced motion and preserve native form fallback.
+
+## Trainer role
+
+- Two roles share one session cookie: owner (`APP_PASSWORD`) and optional read-only trainer (`TRAINER_PASSWORD`, off when empty,
+  never equal to the owner password). `_require_user` is owner-only and stays the default guard; a trainer-readable page must opt in
+  with `_require_viewer` and change nothing. `tests/test_trainer.py` walks every route as the trainer: extend its allowlist deliberately.
+- Trainer sessions carry a key derived from the current trainer password, so rotating or clearing it signs the trainer out.
+- `app/trainer.py` owns the Trainer page data, the owner-written health note and trainer Zeus replies in a separate `trainer_desk`
+  singleton (not `coach_replies`, not part of the SQLite→MongoDB migration). The note is the owner's wording, never a diagnosis; it is
+  shown to the trainer and included in `training_profile` for both coach audiences as untrusted text.
+- Trainer Zeus is `ask(..., audience="trainer")`: `TRAINER_VOICE`, the same read-only tools and guards, plan changes dropped in code,
+  a per-local-day question cap, and replies kept apart from the owner's chat. Setup/secret details are never shown to the trainer.
+- The first-run checklist (`getting_started`) names tabs instead of linking them; the bottom menu still owns navigation. `/help` explains
+  tabs and provenance labels for both roles.
 
 ## Model retrieval, evidence and cost
 
