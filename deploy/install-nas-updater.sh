@@ -51,8 +51,21 @@ trap 'rm -f "$draft"' EXIT
 printf '%s\n' "$LOGIN ALL=(root) NOPASSWD: $TARGET $BUNDLE, $TARGET $BUNDLE --with-trainer" > "$draft"
 visudo -cf "$draft" >/dev/null || fail "the sudoers rule did not validate. Nothing was changed."
 
+# Some systems ship files in sudoers.d that already fail the strict whole-system check (for example a
+# README with the wrong mode). Only a check that passed before and fails now is this rule's fault.
+before=0; visudo -c >/dev/null 2>&1 || before=1
+
 install -o root -g root -m 0755 "$SOURCE" "$TARGET"
 install -o root -g root -m 0440 "$draft" "$RULE"
-visudo -c >/dev/null || { rm -f "$RULE"; fail "sudoers failed its check with the new rule, so the rule was removed."; }
+if [ "$before" = 0 ] && ! visudo -c >/dev/null 2>&1; then
+  rm -f "$RULE"; fail "sudoers failed its check with the new rule, so the rule was removed."
+fi
+# The real test: the login can now run the updater, and still nothing else, without a password.
+if ! sudo -u "$LOGIN" sudo -n -l "$TARGET" "$BUNDLE" --with-trainer >/dev/null 2>&1; then
+  rm -f "$RULE"; fail "the rule did not take effect for $LOGIN, so it was removed."
+fi
+if sudo -u "$LOGIN" sudo -n true >/dev/null 2>&1; then
+  printf '%s\n' "Note: $LOGIN could already run other commands without a password before this change."
+fi
 
 printf '%s\n' "INSTALLED. $LOGIN can run $TARGET on $BUNDLE without a password. Undo: sudo sh $0 --remove"
