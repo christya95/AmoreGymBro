@@ -1,6 +1,6 @@
 # AMORE’S HERO ACADEMY — developer guide
 
-Visible brand: **AMORE’S HERO ACADEMY** (two lines on sign-in: AMORE’S / HERO ACADEMY), slogan “Plus Ultra. A little stronger, every day.”
+Visible brand: **AMORE’S HERO ACADEMY** (two lines on sign-in: AMORE’S / HERO ACADEMY), slogan “Young man... you, too, can become a hero!”
 The sign-in roles are **Hero** (owner) and **Trainer**. The old name AMORE GYM BRO stays wherever it is an identifier: the Hevy folder and
 routine notes, the 1Password vault, the NAS folder, Compose project, containers, volumes and database. Never rename those for branding.
 One exception: the Tailscale device is named `amoresheroacademy` (admin console and `TS_HOSTNAME`), because it appears in the shared link.
